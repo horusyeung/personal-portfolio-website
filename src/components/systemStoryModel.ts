@@ -147,6 +147,62 @@ const testingCheckpoints = [
 
 /** Illustrative roles, not a claim about any employer's deployed architecture. */
 export const storyScenarios: StoryScenario[] = [
+  pipeline(
+    'ai-dev',
+    'AI development',
+    'In an agent-first workflow, a Slack request becomes a Jira ticket with scope and acceptance criteria. AI reviews the repository and plans the work; agents implement, run tests and iterate on failures. Verified changes become a linked pull request with test evidence for engineer review, then enter CI/CD.',
+    [
+      { title: 'Slack intake', skills: ['Slack'], note: 'Request · thread context' },
+      { title: 'Jira ticket', skills: ['Jira'], note: 'Scope · acceptance criteria' },
+      { title: 'AI review', skills: [], note: 'Inspect repo · plan changes' },
+      { title: 'Agentic work', skills: [], note: 'Implement · test · iterate' },
+      {
+        title: 'Verify changes',
+        skills: ['Vitest', 'Playwright'],
+        note: 'Integration · regression · smoke',
+      },
+      {
+        title: 'Create PR',
+        skills: ['GitHub', 'CodeRabbit'],
+        note: 'Linked ticket · diff · test evidence',
+      },
+    ],
+    ['capture', 'assess', 'plan', 'verify', 'handoff'],
+    { tools: agentTools, testing: testingCheckpoints },
+  ),
+  pipeline(
+    'ai-triage',
+    'AI bug triage',
+    'A Slack bug report becomes a Jira issue with reproduction steps and evidence. AI reviews the issue and code to form root-cause hypotheses; an agent reproduces the failure, fixes it and iterates until verification passes. The resulting pull request includes regression evidence for engineer review before CI/CD and release.',
+    [
+      { title: 'Slack bug', skills: ['Slack'], note: 'Symptoms · thread context' },
+      { title: 'Jira issue', skills: ['Jira'], note: 'Repro steps · logs · severity' },
+      { title: 'AI review', skills: [], note: 'Evidence · cause hypotheses' },
+      { title: 'Agentic repair', skills: [], note: 'Reproduce · fix · iterate' },
+      {
+        title: 'Verify repair',
+        skills: ['Vitest', 'Playwright'],
+        note: 'Regression · integration · smoke',
+      },
+      {
+        title: 'Create PR',
+        skills: ['GitHub', 'CodeRabbit'],
+        note: 'Linked issue · fix · test evidence',
+      },
+    ],
+    ['capture', 'triage', 'plan', 'verify', 'handoff'],
+    {
+      tools: agentTools,
+      testing: testingCheckpoints.map((checkpoint) =>
+        checkpoint.title === 'Regression'
+          ? {
+              ...checkpoint,
+              description: 'Reproduce the bug before the fix; keep a test that passes after it.',
+            }
+          : checkpoint,
+      ),
+    },
+  ),
   {
     id: 'web',
     title: 'Web app',
@@ -299,62 +355,6 @@ export const storyScenarios: StoryScenario[] = [
           ? {
               ...checkpoint,
               description: 'Check critical journeys in preview and after deployment.',
-            }
-          : checkpoint,
-      ),
-    },
-  ),
-  pipeline(
-    'ai-dev',
-    'AI development',
-    'In an agent-first workflow, a Slack request becomes a Jira ticket with scope and acceptance criteria. AI reviews the repository and plans the work; agents implement, run tests and iterate on failures. Verified changes become a linked pull request with test evidence for engineer review, then enter CI/CD.',
-    [
-      { title: 'Slack intake', skills: ['Slack'], note: 'Request · thread context' },
-      { title: 'Jira ticket', skills: ['Jira'], note: 'Scope · acceptance criteria' },
-      { title: 'AI review', skills: [], note: 'Inspect repo · plan changes' },
-      { title: 'Agentic work', skills: [], note: 'Implement · test · iterate' },
-      {
-        title: 'Verify changes',
-        skills: ['Vitest', 'Playwright'],
-        note: 'Integration · regression · smoke',
-      },
-      {
-        title: 'Create PR',
-        skills: ['GitHub', 'CodeRabbit'],
-        note: 'Linked ticket · diff · test evidence',
-      },
-    ],
-    ['capture', 'assess', 'plan', 'verify', 'handoff'],
-    { tools: agentTools, testing: testingCheckpoints },
-  ),
-  pipeline(
-    'ai-triage',
-    'AI bug triage',
-    'A Slack bug report becomes a Jira issue with reproduction steps and evidence. AI reviews the issue and code to form root-cause hypotheses; an agent reproduces the failure, fixes it and iterates until verification passes. The resulting pull request includes regression evidence for engineer review before CI/CD and release.',
-    [
-      { title: 'Slack bug', skills: ['Slack'], note: 'Symptoms · thread context' },
-      { title: 'Jira issue', skills: ['Jira'], note: 'Repro steps · logs · severity' },
-      { title: 'AI review', skills: [], note: 'Evidence · cause hypotheses' },
-      { title: 'Agentic repair', skills: [], note: 'Reproduce · fix · iterate' },
-      {
-        title: 'Verify repair',
-        skills: ['Vitest', 'Playwright'],
-        note: 'Regression · integration · smoke',
-      },
-      {
-        title: 'Create PR',
-        skills: ['GitHub', 'CodeRabbit'],
-        note: 'Linked issue · fix · test evidence',
-      },
-    ],
-    ['capture', 'triage', 'plan', 'verify', 'handoff'],
-    {
-      tools: agentTools,
-      testing: testingCheckpoints.map((checkpoint) =>
-        checkpoint.title === 'Regression'
-          ? {
-              ...checkpoint,
-              description: 'Reproduce the bug before the fix; keep a test that passes after it.',
             }
           : checkpoint,
       ),

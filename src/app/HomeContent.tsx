@@ -285,10 +285,9 @@ export default function HomeContent() {
         <Container maxWidth={false} sx={{ maxWidth: 780 }}>
           <AboutHeading />
           <AboutScrollText>
-            Designed a microservice architecture from scratch. Lead a distributed team of 5
-            engineers while coding daily, managing cross-timezone sprints, coding standards and
-            CI/CD pipelines. Use AI-augmented development workflows to speed up delivery and raise
-            code quality.
+            I use AI to plan features, write and review code, and triage bugs. I lead a distributed
+            frontend team of five and ship web and mobile products. I also designed a microservice
+            architecture from scratch.
           </AboutScrollText>
           <SystemStory />
         </Container>

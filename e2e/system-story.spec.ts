@@ -3,7 +3,7 @@ import { clickNavLink } from './helpers/navigation'
 
 const title = 'Building products that scale.'
 const copy =
-  'Designed a microservice architecture from scratch. Lead a distributed team of 5 engineers while coding daily, managing cross-timezone sprints, coding standards and CI/CD pipelines. Use AI-augmented development workflows to speed up delivery and raise code quality.'
+  'I use AI to plan features, write and review code, and triage bugs. I lead a distributed frontend team of five and ship web and mobile products. I also designed a microservice architecture from scratch.'
 const brandColors: Record<string, string> = {
   'React.js': 'rgb(97, 218, 251)',
   'React Native': 'rgb(97, 218, 251)',
@@ -128,9 +128,9 @@ const scenarios = {
   },
 } as const
 type Scenario = keyof typeof scenarios
-const scenarioOrder = ['microservices', 'web', 'mobile', 'delivery', 'ai-dev', 'ai-triage'] as const
+const scenarioOrder = ['ai-dev', 'ai-triage', 'web', 'mobile', 'microservices', 'delivery'] as const
 
-function panel(story: Locator, scenario: Scenario = 'microservices') {
+function panel(story: Locator, scenario: Scenario = scenarioOrder[0]) {
   return story.locator(`[data-system-scenario=${scenario}]`)
 }
 
@@ -177,7 +177,7 @@ async function readableAbout(page: Page) {
   expect(await opacity(page.getByTestId('about-copy'))).toBeGreaterThan(0.99)
 }
 
-async function completeStory(story: Locator, scenario: Scenario = 'microservices') {
+async function completeStory(story: Locator, scenario: Scenario = scenarioOrder[0]) {
   const active = panel(story, scenario)
   await expect(choice(story, scenario)).toBeChecked()
   await expect(active).toBeVisible()
@@ -349,7 +349,7 @@ async function enter(locator: Locator, fraction = 0.25) {
   )
 }
 
-async function settled(story: Locator, count: number, scenario: Scenario = 'microservices') {
+async function settled(story: Locator, count: number, scenario: Scenario = scenarioOrder[0]) {
   await expect(story).toHaveAttribute('data-phase', 'settled', { timeout: 5_000 })
   await expect(story).toHaveAttribute('data-play-count', String(count))
   await completeStory(story, scenario)
@@ -427,7 +427,10 @@ async function keyboardFocus(page: Page, target: Locator, key: 'Tab' | 'Shift+Ta
     return { ready, cancel: () => cancel() }
   })
   try {
-    await page.keyboard.press(key)
+    // On macOS WebKit, Option-Tab includes links and buttons in the tab order.
+    const useOption =
+      process.platform === 'darwin' && page.context().browser()?.browserType().name() === 'webkit'
+    await page.keyboard.press(useOption ? `Alt+${key}` : key)
     await expect(target).toBeFocused()
     const result = await probe.evaluate((value) => value.ready)
     expect(result.settled, `${key} native focus scrolling finishes before the next action`).toBe(
@@ -456,16 +459,9 @@ test.describe('server-readable About story', () => {
       .getByRole('group', { name: 'Architecture scenario', exact: true })
       .getByRole('radio')
     await expect(radios).toHaveCount(6)
-    for (const [index, name] of [
-      'Web app',
-      'Mobile app',
-      'Microservices',
-      'CI/CD',
-      'AI development',
-      'AI bug triage',
-    ].entries())
-      await expect(radios.nth(index)).toHaveAccessibleName(name)
-    await expect(choice(story, 'microservices')).toBeChecked()
+    for (const [index, scenario] of scenarioOrder.entries())
+      await expect(radios.nth(index)).toHaveAccessibleName(scenarios[scenario].label)
+    await expect(choice(story, 'ai-dev')).toBeChecked()
     for (const scenario of scenarioOrder) {
       const radio = choice(story, scenario)
       // Center the actual control: centering a tall figure can leave its first
@@ -800,7 +796,7 @@ test('each architecture and workflow shows exposed directed paths with finite pl
       return { ready, cancel: () => cancel() }
     }, count)
     try {
-      if (scenario === 'microservices') await enter(story, 0.08)
+      if (scenario === scenarioOrder[0]) await enter(story, 0.08)
       else await choice(story, scenario).check()
       const frames = await probe.evaluate((value) => value.ready)
       expect(frames.assembly).toBe(true)
@@ -825,7 +821,7 @@ test('each architecture and workflow shows exposed directed paths with finite pl
         expect(flow.kind).toBe(edge.split(':')[1])
       }
       await settled(story, count, scenario)
-      if (scenario === 'microservices') {
+      if (scenario === scenarioOrder[0]) {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         await paint(page)
         await enter(story, 0.08)
@@ -869,9 +865,9 @@ test('Replay has a stable target for real pointer and keyboard activation', asyn
   )
   await keyboardFocus(page, replay, 'Shift+Tab')
   // Explicit Replay accepts an intersecting stage; 40% is the autoplay gate.
-  // Native focus scrolling still leaves a complete service card visible.
+  // Native focus scrolling still leaves a complete workflow step visible.
   await expect(panel(story).locator('[data-system-stage]')).toBeInViewport()
-  await expect(panel(story).locator('[data-system-group=notifications]')).toBeInViewport({
+  await expect(panel(story).locator('[data-system-group=step6]')).toBeInViewport({
     ratio: 1,
   })
   // Focus traversal may scroll to keep the control visible. Its next animation
@@ -914,12 +910,12 @@ test('normal scenario selection cancels stale flows and live reduced motion sett
   await expect.poll(() => panel(story).locator('[data-system-packet]').count()).toBeGreaterThan(0)
   const stale = await panel(story).evaluateHandle((node) => node.getAnimations({ subtree: true }))
   expect(await stale.evaluate((animations) => animations.length)).toBeGreaterThan(0)
-  await choice(story, 'microservices').focus()
+  await choice(story, 'ai-dev').focus()
   // Select an adjacent native radio with a real key across all browser profiles;
   // this also avoids relying on WebKit wrapping at a group's boundary.
-  await page.keyboard.press('ArrowLeft')
-  await expect(choice(story, 'mobile')).toBeChecked()
-  await expect(choice(story, 'mobile')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(choice(story, 'ai-triage')).toBeChecked()
+  await expect(choice(story, 'ai-triage')).toBeFocused()
   await expect(panel(story)).toBeHidden()
   await expect(panel(story).locator('[data-system-packet]')).toHaveCount(0)
   expect(
@@ -931,7 +927,7 @@ test('normal scenario selection cancels stale flows and live reduced motion sett
   await expect(story).toHaveAttribute('data-play-count', '2')
   await expect(story).toHaveAttribute('data-phase', 'flowing')
   await expect
-    .poll(() => panel(story, 'mobile').locator('[data-system-packet]').count())
+    .poll(() => panel(story, 'ai-triage').locator('[data-system-packet]').count())
     .toBeGreaterThan(0)
   const active = await story.evaluateHandle((node) => node.getAnimations({ subtree: true }))
   expect(await active.evaluate((animations) => animations.length)).toBeGreaterThan(0)
@@ -940,7 +936,7 @@ test('normal scenario selection cancels stale flows and live reduced motion sett
   await expect(
     story.getByRole('button', { name: 'Replay system story', exact: true }),
   ).toBeDisabled()
-  await settled(story, 2, 'mobile')
+  await settled(story, 2, 'ai-triage')
   expect(
     await active.evaluate((animations) =>
       animations.every((animation) => animation.playState !== 'running'),
@@ -952,7 +948,7 @@ test('normal scenario selection cancels stale flows and live reduced motion sett
     story.getByRole('button', { name: 'Replay system story', exact: true }),
   ).toBeEnabled()
   await paint(page)
-  await settled(story, 2, 'mobile')
+  await settled(story, 2, 'ai-triage')
   expect(await page.evaluate(() => ({ x: scrollX, y: scrollY }))).toEqual(viewportBeforePreference)
   await expect(heading).toHaveAttribute('data-play-count', '1')
 })

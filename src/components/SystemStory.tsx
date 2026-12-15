@@ -195,7 +195,7 @@ export default function SystemStory() {
               type='radio'
               name={`${uniqueId}-scenario`}
               value={scenario.id}
-              defaultChecked={scenario.id === 'microservices'}
+              defaultChecked={scenario.id === 'ai-dev'}
               data-system-choice={scenario.id}
             />
             <span>{scenario.title}</span>
