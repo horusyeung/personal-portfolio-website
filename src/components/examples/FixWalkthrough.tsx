@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { prefersReducedMotion } from './demoKit'
+import { prefersReducedMotion, useReducedMotion } from './demoKit'
 import { dropComma, euro, readForPlace } from './prices'
 import ui from './exampleUi'
 import styles from './FixWalkthrough.module.css'
@@ -165,6 +165,9 @@ export default function FixWalkthrough() {
   const [note, setNote] = useState('')
   const cardRef = useRef<HTMLDivElement>(null)
   const flightRef = useRef<HTMLSpanElement>(null)
+  const reduced = useReducedMotion()
+  /** With motion reduced the steps wait for the reader instead of playing. */
+  const manual = reduced && phase === 'running'
 
   /** The amount is the one thing that never leaves the card: it flies to its next place. */
   const show = (next: number, nextRound: Round = round, nextReach = Math.max(reach, next)) => {
@@ -223,14 +226,11 @@ export default function FixWalkthrough() {
   })
 
   useEffect(() => {
-    if (phase !== 'running') return
+    if (phase !== 'running' || (reduced && step < LAST_STEP)) return
     const reading = step === LAST_STEP ? 0 : readingTime(step)
-    const timer = window.setTimeout(
-      () => advance(),
-      prefersReducedMotion() ? 20 : FLIGHT_MS + reading,
-    )
+    const timer = window.setTimeout(() => advance(), reduced ? 0 : FLIGHT_MS + reading)
     return () => window.clearTimeout(timer)
-  }, [phase, step])
+  }, [phase, step, reduced])
 
   const run = (from: number, nextRound: Round) => {
     setNote('')
@@ -240,7 +240,8 @@ export default function FixWalkthrough() {
 
   const jumpTo = (next: number) => {
     if (next > reach || next === step) return
-    setPhase(reach < LAST_STEP ? 'start' : round === 1 ? 'decide' : 'end')
+    if (reach === LAST_STEP) setPhase(round === 1 ? 'decide' : 'end')
+    else if (!manual) setPhase('start')
     show(next)
   }
 
@@ -264,13 +265,19 @@ export default function FixWalkthrough() {
   // One element for every phase, so keyboard focus survives while the steps play.
   const main = {
     start: { label: 'Review the fix', onClick: () => run(1, round) },
-    running: { label: 'Reviewing…', onClick: () => {} },
+    running: manual
+      ? { label: 'Next step', onClick: () => show(Math.min(step + 1, LAST_STEP)) }
+      : { label: 'Reviewing…', onClick: () => {} },
     decide: { label: 'Send it back', onClick: () => run(PATCH_STEP, 2) },
     end: { label: 'Start over', onClick: startOver },
   }[phase]
 
   return (
-    <div className={styles.walkthrough} data-testid='fix-walkthrough' data-phase={phase}>
+    <div
+      className={styles.walkthrough}
+      data-testid='fix-walkthrough'
+      data-phase={manual ? 'manual' : phase}
+    >
       <ol className={styles.way}>
         {STEPS.map((name, index) => (
           <li key={name}>
@@ -288,7 +295,13 @@ export default function FixWalkthrough() {
         ))}
       </ol>
       <div className={styles.box}>
-        <div className={styles.card} ref={cardRef} data-step={step}>
+        <div
+          className={styles.card}
+          ref={cardRef}
+          data-step={step}
+          // A step the reader asked for is read out. The ones that play by themselves are not.
+          aria-live={phase === 'running' && !manual ? 'off' : 'polite'}
+        >
           <div className={styles.inside}>
             <StepCard step={step} round={round} />
           </div>
@@ -304,7 +317,7 @@ export default function FixWalkthrough() {
         <button
           type='button'
           className={`${ui.button}${phase === 'end' ? '' : ` ${ui.primary}`}`}
-          aria-disabled={phase === 'running' || undefined}
+          aria-disabled={(phase === 'running' && !manual) || undefined}
           onClick={main.onClick}
         >
           {main.label}

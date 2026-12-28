@@ -122,6 +122,8 @@ export default function RolloutExample() {
   const [rest, setRest] = useState(0)
   const [lit, setLit] = useState(0)
   const [faulty, setFaulty] = useState(true)
+  /** The scene draws only while something in it moves; every action wakes it up again. */
+  const [awake, setAwake] = useState(true)
   const [redWindow, setRedWindow] = useState<{ x: number; y: number } | null>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -137,9 +139,14 @@ export default function RolloutExample() {
 
   useEffect(() => {
     if (!canvasRef.current) return
-    const tower = createTower(canvasRef.current, setLit)
+    const tower = createTower(canvasRef.current, {
+      onLit: setLit,
+      onWake: () => setAwake(true),
+    })
     towerRef.current = tower
-    stepRef.current = tower.step
+    stepRef.current = (seconds) => {
+      if (!tower.step(seconds)) setAwake(false)
+    }
     return () => {
       clearTimeout(timer.current)
       tower.destroy()
@@ -148,7 +155,7 @@ export default function RolloutExample() {
   useEffect(() => {
     if (reduced) towerRef.current?.settle()
   }, [reduced])
-  useFrameLoop(sceneRef, stepRef)
+  useFrameLoop(sceneRef, stepRef, awake)
 
   // The ring follows the red window when the scene changes width.
   useEffect(() => {
@@ -158,9 +165,16 @@ export default function RolloutExample() {
       const faultyWindow = red.current === null ? null : towerRef.current?.windows[red.current]
       if (faultyWindow) setRedWindow({ x: faultyWindow.x, y: faultyWindow.y })
     }
-    const observer = new ResizeObserver(() => requestAnimationFrame(place))
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(place)
+    })
     observer.observe(scene)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
   }, [phase])
 
   const goTo = (next: Phase) => {
@@ -374,7 +388,7 @@ export default function RolloutExample() {
             type='button'
             className={styles.red}
             style={{ left: redWindow.x, top: redWindow.y }}
-            aria-label='Turn off the window that is flickering red'
+            aria-label='Turn off the window that is glowing red'
             onClick={turnOffRed}
           />
         )}

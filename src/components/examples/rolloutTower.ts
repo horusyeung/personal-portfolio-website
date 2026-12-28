@@ -1,4 +1,4 @@
-import { fitCanvas, mix, prefersReducedMotion, seededRandom } from './demoKit'
+import { clamp, fitCanvas, mix, prefersReducedMotion, seededRandom } from './demoKit'
 
 type Point = readonly [x: number, y: number]
 type Stop = readonly [position: number, color: string]
@@ -29,6 +29,8 @@ type TowerWindow = {
 export const WINDOW_COUNT = 100
 const STRIKE = [0, 0.75, 0.12, 0.9, 0.25, 0.6, 1]
 const SWITCH_SECONDS = 0.34
+/** The cars pull up and a fault glows steadily this long after the last action. */
+const REST_AFTER_MS = 4500
 /** With motion reduced there is no loop, so one step jumps past every delay. */
 const PAST_EVERY_DELAY = 9
 
@@ -463,7 +465,10 @@ function glowSprite(rgb: string) {
 }
 
 /** One hundred windows at night. The component decides who is lit; this draws it. */
-export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) => void) {
+export function createTower(
+  canvas: HTMLCanvasElement,
+  { onLit, onWake }: { onLit: (lit: number) => void; onWake: () => void },
+) {
   const random = seededRandom(41)
   const windows: TowerWindow[] = Array.from({ length: WINDOW_COUNT }, (_, index) => ({
     index,
@@ -490,6 +495,7 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
   const warm = glowSprite('255,190,104')
   const hot = glowSprite('255,72,56')
   let clock = 0
+  let restsAt = performance.now() + REST_AFTER_MS
   let everyone = false
   let geometry = geometryFor(330)
   let backdrop: HTMLCanvasElement | null = null
@@ -593,32 +599,47 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
     return flicker > -0.15 ? 1 : 0.32
   }
 
+  /** Returns whether anything is still moving, so the loop can stop once nothing is. */
   function step(seconds: number) {
     const still = prefersReducedMotion()
+    // Falls from 1 to 0 over the last second, so nothing stops abruptly.
+    const energy = clamp((restsAt - performance.now()) / 1000)
+    let moving = energy > 0
     clock += seconds
     let lit = 0
     for (const item of windows) {
       const age = clock - item.switchAt
       if (clock >= item.failAt) item.failing = true
-      if (item.failing) item.glow = failingGlow(item)
+      else if (item.failAt < Infinity) moving = true
+      if (item.failing) item.glow = Math.max(failingGlow(item), 1 - energy)
       else if (item.on) {
         if (age < 0) item.glow = 0
         else if (still || age > SWITCH_SECONDS) item.glow = 1
         else if (item.strikes) item.glow = STRIKE[Math.floor((age / SWITCH_SECONDS) * 6)]
         else item.glow = age / SWITCH_SECONDS
-      } else if (age >= 0) item.glow = still ? 0 : Math.max(0, item.glow - seconds * 7)
+        if (item.glow < 1) moving = true
+      } else if (item.glow > 0) {
+        if (age >= 0) item.glow = still ? 0 : Math.max(0, item.glow - seconds * 7)
+        moving = true
+      }
       if (item.on && !item.failing && age >= 0) lit++
     }
     for (const car of cars) {
-      car.x += car.speed * seconds
+      car.x += car.speed * seconds * energy
       if (car.x > 1.15) car.x = -0.15
       if (car.x < -0.15) car.x = 1.15
     }
-    onChange(lit)
+    onLit(lit)
     view.redraw()
+    return moving
   }
   const settle = () => {
     if (prefersReducedMotion()) step(PAST_EVERY_DELAY)
+  }
+  const wake = () => {
+    restsAt = performance.now() + REST_AFTER_MS
+    onWake()
+    settle()
   }
 
   return {
@@ -627,11 +648,11 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
     windows: windows as readonly Readonly<TowerWindow>[],
     light(index: number, { wait = 0, strikes = false } = {}) {
       Object.assign(windows[index], { on: true, strikes, switchAt: clock + wait })
-      settle()
+      wake()
     },
     fail(index: number) {
       windows[index].failing = true
-      settle()
+      wake()
     },
     turnOff(index: number) {
       Object.assign(windows[index], {
@@ -640,7 +661,7 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
         failAt: Infinity,
         switchAt: clock,
       })
-      settle()
+      wake()
     },
     /** The rest follow in rings around the first window. */
     lightRest(first: number, skipped: number | null) {
@@ -656,18 +677,18 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
         })
         count++
       }
-      settle()
+      wake()
       return count
     },
     lightEveryone() {
       everyone = true
       for (const item of windows)
         Object.assign(item, { on: true, strikes: false, switchAt: clock + item.wait * 0.5 })
-      settle()
+      wake()
     },
     failEveryone() {
       for (const item of windows) item.failAt = clock + item.wait * 0.5
-      settle()
+      wake()
     },
     /** All dark again, from the top floor down unless it happens at once. */
     clear(atOnce = false) {
@@ -679,7 +700,7 @@ export function createTower(canvas: HTMLCanvasElement, onChange: (lit: number) =
           switchAt: atOnce ? clock : clock + (9 - item.row) * 0.03,
         })
       everyone = false
-      settle()
+      wake()
     },
     windowAt(x: number, y: number) {
       let nearest = 24

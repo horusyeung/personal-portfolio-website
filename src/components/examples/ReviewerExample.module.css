@@ -2,7 +2,7 @@
   padding: 12px 0;
 }
 
-/* Drag anywhere with a mouse. On a phone only the line drags, so the page still scrolls. */
+/* Drag anywhere with a mouse. On a phone only the percentage drags, so the page still scrolls. */
 .sea {
   position: relative;
   height: clamp(280px, 21.5vw, 334px);
@@ -43,7 +43,7 @@
 .line {
   position: absolute;
   right: 0;
-  left: 0;
+  width: 72px;
   height: 48px;
   margin-top: -24px;
   outline: none;

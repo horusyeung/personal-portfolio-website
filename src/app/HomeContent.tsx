@@ -287,14 +287,15 @@ export default function HomeContent() {
               px: '13px',
               py: 1,
               borderRadius: '99px',
-              color: 'primary.link',
+              color: 'primary.text',
               fontSize: '15px',
               fontWeight: 500,
               lineHeight: 1.2,
               letterSpacing: '-0.012em',
               textDecoration: 'none',
               '&:hover': {
-                bgcolor: 'color-mix(in srgb, var(--mui-palette-primary-link) 9%, transparent)',
+                // Any stronger, and the link falls below 4.5:1 on the light gradient.
+                bgcolor: 'color-mix(in srgb, var(--mui-palette-primary-link) 5%, transparent)',
               },
               '&:focus-visible': {
                 outline: '3px solid',

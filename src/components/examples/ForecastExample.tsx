@@ -56,6 +56,7 @@ const MOMENTS: Moment[] = [
   },
 ]
 const LAST = MOMENTS.length - 1
+const SECONDS_PER_STEP = 0.98
 const FIXED: Moment = {
   ...MOMENTS[2],
   source: 'Reply A · Ignored',
@@ -145,10 +146,12 @@ export default function ForecastExample() {
 
   const play = (direction: 1 | -1) => {
     stop()
+    const end = direction > 0 ? LAST : 0
+    if (prefersReducedMotion()) return moveTo(end, false)
     setPlaying(true)
-    const pace = prefersReducedMotion() ? 0.55 : 0.98
     stopPlaying.current = frameLoop((seconds) => {
-      moveTo(progressRef.current + (direction * seconds) / pace, false)
+      const next = progressRef.current + (direction * seconds) / SECONDS_PER_STEP
+      moveTo(prefersReducedMotion() ? end : next, false)
       if (progressRef.current > 0 && progressRef.current < LAST) return true
       stop()
       return false

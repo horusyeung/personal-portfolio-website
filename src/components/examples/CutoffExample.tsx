@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type CSSProperties } from 'react'
-import { prefersReducedMotion } from './demoKit'
+import { useReducedMotion } from './demoKit'
 import ui from './exampleUi'
 import styles from './CutoffExample.module.css'
 
@@ -35,17 +35,25 @@ export default function CutoffExample() {
   const [direction, setDirection] = useState<1 | -1 | null>(null)
   /** The pages torn off on the way to the new date; each crossing starts a new stack. */
   const [flip, setFlip] = useState<{ id: number; days: typeof WEEK } | null>(null)
+  const reduced = useReducedMotion()
   const late = minute >= CUTOFF
   const promised = late ? MONDAY : FRIDAY
   const hour = 16 + Math.floor(minute / 60)
   const time = `${hour}:${String(minute % 60).padStart(2, '0')}`
 
+  // Hidden pages never finish tearing off, and would start again once motion is back.
+  if (reduced && (flip || direction)) {
+    setFlip(null)
+    setDirection(null)
+  }
+
   const moveTo = (value: number) => {
     const next = Math.min(CLOSING, Math.max(0, value))
     if (next === minute) return
     setMinute(next)
+    if (reduced) return
     setDirection(next > minute ? 1 : -1)
-    if (next >= CUTOFF === late || prefersReducedMotion()) return
+    if (next >= CUTOFF === late) return
     const days = late ? [...WEEK].reverse() : WEEK
     setFlip({ id: (flip?.id ?? 0) + 1, days: days.slice(0, 3) })
   }

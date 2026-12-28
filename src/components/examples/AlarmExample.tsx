@@ -70,6 +70,7 @@ export default function AlarmExample() {
       stopMove.current?.()
       clearTimeout(alertTimer.current)
       clearTimeout(hideTimer.current)
+      leaving.current?.cancel()
     },
     [],
   )

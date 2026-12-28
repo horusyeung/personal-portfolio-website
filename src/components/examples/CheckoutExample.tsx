@@ -139,6 +139,7 @@ export default function CheckoutExample() {
   const stageRef = useRef<HTMLDivElement>(null)
   const returnRef = useRef<HTMLButtonElement>(null)
   const shipRef = useRef<HTMLButtonElement>(null)
+  const journeyRef = useRef<HTMLButtonElement>(null)
 
   const decide = (next: Verdict) => {
     const slip = slipRef.current
@@ -172,6 +173,10 @@ export default function CheckoutExample() {
       if (walkthrough) startAgain()
       setWalkthrough(!walkthrough)
     })
+    // The steps come before this button, so Tab has to continue from the stage. It is there
+    // before the steps have loaded, and closing gives the focus back.
+    const target = walkthrough ? journeyRef : stageRef
+    target.current?.focus({ preventScroll: true })
     stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
 
@@ -181,7 +186,14 @@ export default function CheckoutExample() {
 
   return (
     <>
-      <div className={shell.object} ref={stageRef} data-testid='example-stage'>
+      <div
+        className={shell.object}
+        ref={stageRef}
+        role='group'
+        aria-label={walkthrough ? 'The fix, from Slack to code' : 'Sample receipt'}
+        tabIndex={-1}
+        data-testid='example-stage'
+      >
         {walkthrough ? (
           <LazyScene id='walkthrough' />
         ) : (
@@ -206,6 +218,7 @@ export default function CheckoutExample() {
           </button>
         </div>
         <button
+          ref={journeyRef}
           type='button'
           className={`${shell.text} ${styles.journey}`}
           onClick={toggleWalkthrough}
