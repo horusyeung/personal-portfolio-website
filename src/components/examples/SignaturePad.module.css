@@ -1,0 +1,60 @@
+/* Drawing needs every direction, so this one surface does not scroll the page. */
+.pad {
+  position: relative;
+  height: 198px;
+  border-radius: 22px;
+  background: var(--ex-panel);
+}
+
+.pad canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--ex-ink);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pad p {
+  position: absolute;
+  inset: auto 0 14px;
+  margin: 0;
+  color: var(--ex-sub);
+  font-size: 15px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.name {
+  height: 94px;
+  margin-top: 14px;
+}
+
+.name canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reading {
+  min-height: 24px;
+  margin: 4px 0 0;
+  color: var(--ex-sub);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.bar {
+  margin-top: 8px;
+}
+
+@media (max-width: 599.95px) {
+  .pad {
+    height: 190px;
+  }
+
+  .name {
+    height: 76px;
+  }
+}

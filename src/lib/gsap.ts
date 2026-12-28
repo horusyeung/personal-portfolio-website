@@ -12,4 +12,7 @@ export async function loadSplitText() {
   return SplitText
 }
 
+/** After a section above changes height: recalculates where the scroll reveals below it start. */
+export const refreshScrollPositions = () => ScrollTrigger.refresh(true)
+
 export { gsap, useGSAP }

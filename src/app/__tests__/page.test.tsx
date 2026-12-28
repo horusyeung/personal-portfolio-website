@@ -72,10 +72,36 @@ describe('HomePage', () => {
     expect(screen.getByText('Get in Touch')).toBeInTheDocument()
   })
 
-  it('stats line includes "6+ Years"', () => {
+  it('opens with the leadership and AI delivery copy, without a stats line', () => {
     renderWithTheme(<HomePage />)
-    const statsText = screen.getByText(/6\+ Years/)
-    expect(statsText).toBeInTheDocument()
+    const hero = screen.getByTestId('hero-section')
+    expect(hero).toHaveTextContent(
+      'I led a five-person frontend team maintaining 10 web apps and two mobile apps.',
+    )
+    expect(hero).toHaveTextContent(
+      'I use AI to plan features, write code, review changes and triage bugs. I decide what ships.',
+    )
+    expect(hero).not.toHaveTextContent('Years')
+  })
+
+  it('places the greeting between the job title and the name', () => {
+    renderWithTheme(<HomePage />)
+    const greeting = screen.getByRole('button', { name: 'Turn hy into hey' })
+    const { DOCUMENT_POSITION_FOLLOWING: after } = Node
+    expect(
+      screen
+        .getByText('Senior Full Stack Developer & Team Lead')
+        .compareDocumentPosition(greeting) & after,
+    ).toBeTruthy()
+    expect(greeting.compareDocumentPosition(screen.getByTestId('hero-name')) & after).toBeTruthy()
+  })
+
+  it('renders the checkout and the typed signature without opening anything', () => {
+    renderWithTheme(<HomePage />)
+    expect(screen.getByRole('heading', { name: 'Would you ship it?' })).toBeInTheDocument()
+    expect(screen.getByTestId('receipt-total')).toHaveTextContent('€150.00')
+    expect(screen.getByTestId('signature')).toHaveTextContent('Horus Yeung')
+    expect(screen.queryByTestId('signature-pad')).not.toBeInTheDocument()
   })
 
   it('about section does NOT contain "Juno Markets"', () => {

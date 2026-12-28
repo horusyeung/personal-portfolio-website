@@ -54,7 +54,7 @@ The Husky pre-commit definition runs lint, formatting and unit checks when hooks
 ```text
 src/
   app/          Routes, metadata, sitemap, robots, social image, contact API
-  components/   Navbar, Footer, ScrollReveal, MagneticElement
+  components/   Navbar, Footer, ScrollReveal, MagneticElement; examples/ holds Home's interactive demos
   content/      Site details, bios, experience, projects and skills (edit copy here)
   lib/          Theme, GSAP setup and motion hooks, contact validation, metadata helpers
 e2e/            Playwright tests and visual snapshots
@@ -65,7 +65,7 @@ Content lives in `src/content/`. When a page's text changes, also update that pa
 
 Animations respect `prefers-reduced-motion`. If JavaScript hasn't loaded within 3 seconds, the intro animations are skipped and content simply appears (`src/lib/intro.ts`).
 
-The current design keeps the full-width navigation, stable CSS hero and Soft HY identity, with Bento technology categories on desktop and category shelves on mobile. The Home architecture and delivery views are illustrative, including the agent-first workflows and local Husky checks; they do not execute integrations or install tooling. The mini-game/interactive-demo proposal was skipped. See [the effects plan](docs/apple-effects-plan.md) and [motion audit](docs/motion-audit.md) for the release history and remaining cleanup evidence.
+The current design keeps the full-width navigation, stable CSS hero and Soft HY identity, with Bento technology categories on desktop and category shelves on mobile. The Home architecture and delivery views are illustrative, including the agent-first workflows and local Husky checks; they do not execute integrations or install tooling. The "Would you ship it?" section on Home (`src/components/examples/`) holds eight local simulations with sample data: they send nothing and make no AI calls, and each one loads only when a visitor opens it. See [the effects plan](docs/apple-effects-plan.md) and [motion audit](docs/motion-audit.md) for the release history and remaining cleanup evidence.
 
 ## CI and deployment
 

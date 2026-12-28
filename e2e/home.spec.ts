@@ -16,13 +16,41 @@ test.describe('Home Page', () => {
   test('displays the professional summary without company names', async ({ page }) => {
     await expect(page.locator('body')).not.toContainText('Currently leading')
     await expect(page.getByTestId('hero-section')).toContainText(
-      'Senior Full Stack Developer and Team Lead',
+      'I led a five-person frontend team maintaining 10 web apps and two mobile apps.',
+    )
+    await expect(page.getByTestId('hero-section')).toContainText(
+      'I use AI to plan features, write code, review changes and triage bugs. I decide what ships.',
     )
   })
 
-  test('shows stats with key metrics', async ({ page }) => {
-    await expect(page.getByTestId('hero-section')).toContainText('6+ Years')
-    await expect(page.getByTestId('hero-section')).toContainText('Full Stack')
+  test('has no stats line in the hero', async ({ page }) => {
+    await expect(page.getByTestId('hero-section')).not.toContainText('Years')
+  })
+
+  test('keeps the approved section order, with alternating backgrounds', async ({ page }) => {
+    const sections = [
+      'about-section',
+      'examples-section',
+      'skills-section',
+      'cta-section',
+      'footer',
+    ]
+    const surfaces = await page.evaluate(
+      (ids) =>
+        ids.map((id) => {
+          const node = document.querySelector(`[data-testid=${id}]`)!
+          return {
+            top: node.getBoundingClientRect().top + scrollY,
+            background: getComputedStyle(node).backgroundColor,
+          }
+        }),
+      sections,
+    )
+    surfaces.forEach(({ top, background }, index) => {
+      if (!index) return
+      expect(top).toBeGreaterThan(surfaces[index - 1].top)
+      expect(background, sections[index]).not.toBe(surfaces[index - 1].background)
+    })
   })
 
   test('has working navigation to Experience page', async ({ page }) => {

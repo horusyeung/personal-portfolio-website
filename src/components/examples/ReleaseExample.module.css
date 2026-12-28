@@ -1,0 +1,297 @@
+.release {
+  --phase: var(--ex-link);
+  padding: 0 20px 14px;
+}
+
+.release[data-phase='failed'] {
+  --phase: var(--ex-bad);
+}
+
+.release[data-phase='done'] {
+  --phase: var(--ex-good);
+}
+
+.dial {
+  position: relative;
+  width: min(100%, 345px);
+  margin: auto;
+  aspect-ratio: 1.06;
+  color: var(--phase);
+}
+
+.dial svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.dial path {
+  stroke-linecap: round;
+}
+
+.ticks {
+  stroke: var(--ex-line);
+  stroke-width: 1.4;
+}
+
+.stages path {
+  stroke: var(--ex-panel);
+  stroke-width: 12;
+}
+
+.dial [data-lit] {
+  stroke: currentColor;
+}
+
+.inner {
+  stroke: var(--ex-line);
+  stroke-width: 0.5;
+}
+
+.needle {
+  fill: currentColor;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.icon {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.face strong {
+  color: var(--ex-ink);
+  font-size: clamp(29px, 8.5vw, 43px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+}
+
+.face span {
+  margin-top: 5px;
+  color: var(--ex-sub);
+  font-size: clamp(14px, 4vw, 18px);
+  font-weight: 500;
+}
+
+.pipeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 550px;
+  margin: -28px auto 0;
+  padding: 0;
+  color: var(--ex-sub);
+  font-size: clamp(11px, 2.7vw, 14px);
+  line-height: 1.5;
+  list-style: none;
+}
+
+.pipeline li {
+  position: relative;
+  width: 20%;
+  min-width: 0;
+  text-align: center;
+}
+
+.pipeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--ex-line);
+}
+
+.pipeline li[data-passed]::before {
+  background: var(--ex-good);
+}
+
+.pipeline i {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: var(--ex-line);
+  box-shadow: 0 0 0 5px var(--ex-bg);
+}
+
+.pipeline li[data-passed] i {
+  background: var(--ex-good);
+}
+
+.pipeline li[aria-current] {
+  color: var(--ex-ink);
+}
+
+.pipeline li[aria-current] i {
+  background: var(--phase);
+  box-shadow:
+    0 0 0 4px var(--ex-bg),
+    0 0 0 6px var(--phase);
+  transform: scale(0.89);
+}
+
+.bar {
+  margin-top: 20px;
+}
+
+.bar button {
+  font-size: 15px;
+}
+
+.fail {
+  color: var(--ex-bad);
+  background: var(--ex-panel);
+  box-shadow: inset 0 0 0 1px var(--ex-raise);
+}
+
+/* Red on the hover surface would fall below 4.5:1. */
+@media (hover: hover) {
+  .fail:hover {
+    color: var(--ex-ink);
+  }
+}
+
+.check {
+  width: min(100%, 392px);
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ex-line);
+  text-align: center;
+}
+
+.check button {
+  font-size: 14px;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.result strong {
+  color: var(--ex-bad);
+  font-weight: 600;
+}
+
+.check[data-guarded] strong {
+  color: var(--ex-good);
+}
+
+.result svg {
+  flex: 1;
+  width: 0;
+  overflow: visible;
+}
+
+.result path {
+  fill: none;
+  stroke: var(--ex-line);
+  stroke-width: 1.5;
+}
+
+.result .guard {
+  stroke: var(--ex-good);
+  stroke-width: 3;
+}
+
+.result circle {
+  fill: var(--ex-bad);
+}
+
+.check[data-guarded] circle {
+  fill: var(--ex-link);
+}
+
+.note {
+  max-width: 44ch;
+  margin: 14px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .bar button {
+    padding: 0 15px;
+    font-size: 14px;
+  }
+
+  .pipeline {
+    margin-top: -14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial {
+    animation: arrive 0.8s cubic-bezier(0.14, 0.77, 0.1, 1);
+    transition: color 0.38s;
+  }
+
+  .face strong {
+    animation: rise 0.24s ease-out;
+  }
+
+  .icon {
+    animation: draw 0.52s ease-out;
+  }
+
+  .pipeline i {
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s,
+      transform 0.3s;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.4;
+    transform: scale(0.79) rotate(-15deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .pipeline i {
+    border: 2px solid CanvasText;
+  }
+
+  .pipeline li[aria-current] i,
+  .pipeline li[data-passed] i {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

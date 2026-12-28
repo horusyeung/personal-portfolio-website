@@ -1,0 +1,85 @@
+.signature {
+  margin: 30px auto 16px;
+  color: var(--ex-ink);
+}
+
+.typed {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.5;
+}
+
+.draw {
+  font-size: 15px;
+}
+
+.panel {
+  max-width: 552px;
+  border: 1px solid var(--ex-line);
+  border-radius: 24px;
+  background: var(--ex-bg);
+  outline: none;
+  /* Clears the fixed navbar when the panel scrolls into view. */
+  scroll-margin: 62px 0 12px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 8px 0 22px;
+  border-bottom: 1px solid var(--ex-line);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.top button {
+  color: var(--ex-sub);
+  font-size: 13px;
+}
+
+.content {
+  padding: 24px 24px 20px;
+}
+
+.content h3 {
+  margin: 0;
+  outline: none;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.prompt {
+  margin: 8px 0 38px;
+  color: var(--ex-sub);
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@media (max-width: 599.95px) {
+  /* Edge to edge on a phone: the container around it has a 16px gutter. */
+  .panel {
+    margin-inline: -16px;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  .content {
+    padding: 18px 16px;
+  }
+
+  .content h3 {
+    font-size: 25px;
+  }
+
+  .prompt {
+    margin: 6px 0 18px;
+    font-size: 15px;
+  }
+}

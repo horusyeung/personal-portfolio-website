@@ -3,7 +3,7 @@ import { clickNavLink } from './helpers/navigation'
 
 const title = 'Building products that scale.'
 const copy =
-  'I use AI to plan features, write and review code, and triage bugs. I lead a distributed frontend team of five and ship web and mobile products. I also designed a microservice architecture from scratch.'
+  'I use AI to plan features, write and review code, and triage bugs. I led a distributed frontend team of five and shipped web and mobile products. I also designed a microservice architecture from scratch.'
 const brandColors: Record<string, string> = {
   'React.js': 'rgb(97, 218, 251)',
   'React Native': 'rgb(97, 218, 251)',
@@ -860,7 +860,7 @@ test('Replay has a stable target for real pointer and keyboard activation', asyn
   // the pointer-focused button intentionally does not do that in Firefox.
   await keyboardFocus(
     page,
-    page.getByTestId('cta-section').getByRole('link', { name: 'Get in touch', exact: true }),
+    page.getByTestId('examples-section').getByRole('button', { name: 'Send it back', exact: true }),
     'Tab',
   )
   await keyboardFocus(page, replay, 'Shift+Tab')

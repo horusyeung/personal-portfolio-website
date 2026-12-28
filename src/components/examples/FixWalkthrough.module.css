@@ -1,0 +1,292 @@
+.walkthrough {
+  padding: 12px 0;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.way {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.way::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  right: 8.33%;
+  left: 8.33%;
+  height: 2px;
+  background: var(--ex-line);
+}
+
+.way li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.way button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 2px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ex-sub);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.way button::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--ex-line);
+  box-shadow: 0 0 0 4px var(--ex-bg);
+}
+
+.way button[data-past]::before {
+  background: var(--ex-link);
+}
+
+.way [aria-current='step'] {
+  color: var(--ex-ink);
+}
+
+.way [aria-current='step']::before {
+  background: var(--ex-link);
+  transform: scale(1.35);
+}
+
+.way button:disabled {
+  cursor: default;
+}
+
+.way button:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 1px;
+}
+
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 236px;
+}
+
+.card {
+  position: relative;
+  width: min(100%, 460px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--ex-panel);
+}
+
+.card[data-step='0'] {
+  width: min(100%, 370px);
+  border-radius: 26px 26px 26px 6px;
+  background: var(--ex-raise);
+}
+
+.card[data-step='3'] {
+  width: min(100%, 540px);
+  background: #16181d;
+  color: #f2f3f5;
+}
+
+.inside {
+  padding: 18px 20px;
+}
+
+.inside h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+}
+
+.inside p {
+  margin: 0;
+  color: var(--ex-sub);
+}
+
+.inside p + p {
+  margin-top: 6px;
+}
+
+.card[data-step='0'] p {
+  color: var(--ex-ink);
+  font-size: 18px;
+}
+
+.card[data-step='0'] .who {
+  margin-bottom: 4px;
+  color: var(--ex-sub-raise);
+  font-size: 14px;
+}
+
+.card[data-step='3'] p {
+  color: #aeb2bb;
+}
+
+.amount {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #ffd60a;
+  color: #1d1d1f;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only its flight animation makes this copy visible. */
+.flight {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.code {
+  margin: 8px -20px 0;
+  font:
+    13.5px/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code div {
+  padding: 1px 20px;
+}
+
+.removed {
+  background: rgb(255 105 97 / 17%);
+  color: #ffb3ad;
+}
+
+.added {
+  background: rgb(48 209 88 / 16%);
+  color: #9ff0b3;
+}
+
+.test {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--ex-line);
+}
+
+.test:first-of-type {
+  border-top: 0;
+}
+
+.test b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.test .passed {
+  color: var(--ex-good);
+}
+
+.test .waiting {
+  color: var(--ex-sub);
+}
+
+.deal {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.deal p + p {
+  margin: 0;
+  text-align: right;
+}
+
+.deal b {
+  display: block;
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.deal .wrong {
+  color: var(--ex-bad);
+}
+
+.deal .correct {
+  color: var(--ex-good);
+}
+
+.deal .amount {
+  padding: 3px 9px;
+  font-size: 24px;
+}
+
+.after {
+  min-height: 24px;
+  margin: 8px 0 0;
+}
+
+/* The button steps aside while the steps play, unless a keyboard user is on it. */
+.walkthrough[data-phase='running'] .bar:not(:has(:focus-visible)) {
+  opacity: 0;
+}
+
+@media (max-width: 480px) {
+  /* Six labels do not fit: each keeps its accessible name, and only the current one shows. */
+  .way button {
+    min-height: 44px;
+    font-size: 0;
+  }
+
+  .way [aria-current='step'] {
+    overflow: visible;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .box {
+    height: 262px;
+  }
+
+  .code {
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .way button::before {
+    transition:
+      background 0.3s,
+      transform 0.4s var(--ex-out);
+  }
+}

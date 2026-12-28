@@ -26,8 +26,8 @@ const SUMMARY =
 
 /** The bio's wording differs on purpose from place to place, so each variant keeps its own text. */
 export const BIO = {
-  /** Home hero subtitle */
-  hero: 'Senior Full Stack Developer and Team Lead with 6+ years in software. Architect and build full-stack web and mobile products from system design to deployment.',
+  /** Home hero: the first sentence is the lead, the rest is the smaller second paragraph */
+  hero: 'I led a five-person frontend team maintaining 10 web apps and two mobile apps. I use AI to plan features, write code, review changes and triage bugs. I decide what ships.',
   /** Footer, structured data and Open Graph */
   summary: SUMMARY,
   /** Default meta description */
