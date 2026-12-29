@@ -80,6 +80,10 @@ export function createSpring(start: number, stiffness: number, damping: number):
 export const letGoElsewhere = (event: { pointerType: string; buttons: number }) =>
   event.pointerType !== 'touch' && event.buttons === 0
 
+/** A touch starts on a child. Its loss of capture bubbles when the parent takes over the drag. */
+export const lostChildCapture = (event: Pick<Event, 'type' | 'target' | 'currentTarget'>) =>
+  event.type === 'lostpointercapture' && event.target !== event.currentTarget
+
 /**
  * A frame loop that sleeps as soon as `step` returns false, until it is started again. A slow
  * computer shows fewer pictures, not slower movement: `step` gets the time since the last one. For

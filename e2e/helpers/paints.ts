@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-type PaintWindow = Window & { paints: number }
+type PaintWindow = Window & { paints: number; firstPaint: number; lastPaint: number }
 
 /** Counts every picture a canvas draws, in 2D or WebGL. Call it before the page opens. */
 export async function trackPaints(page: Page) {
@@ -12,6 +12,8 @@ export async function trackPaints(page: Page) {
       for (const name of owner ? names : []) {
         const native = methods[name]
         methods[name] = function (this: unknown, ...args: unknown[]) {
+          view.lastPaint = performance.now()
+          if (view.paints === 0) view.firstPaint = view.lastPaint
           view.paints++
           return native.apply(this, args)
         }
@@ -46,11 +48,16 @@ export async function slowDown(page: Page, milliseconds = 200) {
   }, milliseconds)
 }
 
-/** What moves by itself must stop within five seconds. One more leaves time for the last picture. */
+/** What moves by itself must stop within five seconds. Watch a little longer to catch late frames. */
 export async function expectShortBreeze(page: Page) {
   await expect.poll(() => paints(page)).toBeGreaterThan(0)
   await page.waitForTimeout(6000)
   expect(await paintsDuring(page, 1000)).toBe(0)
+  const duration = await page.evaluate(() => {
+    const view = window as unknown as PaintWindow
+    return view.lastPaint - view.firstPaint
+  })
+  expect(duration).toBeLessThanOrEqual(5000)
 }
 
 /** Waits until nothing has been drawn for a while. */

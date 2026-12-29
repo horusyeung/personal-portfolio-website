@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import ui from '@/components/examples/exampleUi'
-import { letGoElsewhere } from '@/components/panelKit'
+import { letGoElsewhere, lostChildCapture } from '@/components/panelKit'
 import { CREASES } from './craneGeometry'
 import { createCrane, type CraneView } from './craneView'
 import { useGraphics } from './useGraphics'
@@ -168,6 +168,7 @@ export default function Folds() {
     crane.current?.drag(x - held.x, y - held.y)
   }
   const onPointerEnd = (event: ReactPointerEvent) => {
+    if (lostChildCapture(event)) return
     const held = drag.current
     if (!held || held.pointer !== event.pointerId) return
     drag.current = null

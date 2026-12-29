@@ -159,7 +159,7 @@ export function createDesk(
       goal.pitch = clamp(goal.pitch + speed.pitch * seconds, 4, 62)
       const fade = Math.exp(-seconds * 2.6)
       speed = { yaw: speed.yaw * fade, pitch: speed.pitch * fade }
-      if (Math.abs(speed.yaw) < 0.4) speed = { yaw: 0, pitch: 0 }
+      if (Math.hypot(speed.yaw, speed.pitch) < 0.4) speed = { yaw: 0, pitch: 0 }
     }
     let far = 0
     for (const name of Object.keys(camera) as (keyof typeof camera)[]) {
@@ -168,7 +168,7 @@ export function createDesk(
       camera[name] = mix(camera[name], goal[name], follow)
       far = Math.max(far, Math.abs(goal[name] - camera[name]) / (angle ? 60 : 1))
     }
-    const moving = far > 0.0005 || depth !== (entered ? 1 : 0) || Boolean(speed.yaw)
+    const moving = far > 0.0005 || depth !== (entered ? 1 : 0) || Boolean(speed.yaw || speed.pitch)
     if (!moving) Object.assign(camera, goal)
     draw()
     return moving

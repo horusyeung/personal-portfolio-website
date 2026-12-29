@@ -10,17 +10,17 @@ import {
 } from '@/components/examples/demoKit'
 import { AMBIENT_SECONDS, createBreeze, createLoop } from '@/components/panelKit'
 
+type Stamp = () => void
+
 /** The paper notice behind "Take an email tab": strips of paper that sway, stretch and tear. */
 export type Notice = {
   /** Takes hold of the tab at this place. False if there is none. */
   grab: (x: number, y: number) => boolean
   drag: (x: number, y: number) => void
-  /** Lets go. True if this pull tore the tab off. `undo` puts such a tab back instead. */
-  release: (undo: boolean) => boolean
-  /** Tears off the next tab without a hand. */
-  pull: () => void
-  /** Marks the tab torn off last as copied. */
-  stamp: () => void
+  /** Only a fresh, deliberate tear returns a stamp for a successful copy. */
+  release: (undo: boolean) => Stamp | undefined
+  /** Starts an automatic pull and returns a stamp for that tab. */
+  pull: () => Stamp | undefined
   reset: () => void
   destroy: () => void
 }
@@ -74,7 +74,6 @@ export function createNotice(
   let grip = 0
   let hand = { x: 0, y: 0 }
   let freshlyTorn = false
-  let last: Tab | null = null
   let auto: { x: number; y: number; seconds: number } | null = null
   const breeze = createBreeze()
   let time = 0
@@ -152,19 +151,20 @@ export function createNotice(
     const count = room < 372 ? 7 : room < 552 ? 9 : 11
     tabWidth = Math.min(40, Math.floor(room / count))
     left = Math.round((width - tabWidth * count) / 2)
-    held = last = auto = null
+    held = auto = null
     tabs = Array.from({ length: count }, (_, index) => {
       const tab = makeTab(index, size.density)
       if (missing.has(index)) Object.assign(tab, { gone: true, opacity: 0 })
       return tab
     })
+    // A narrower notice may no longer have the only tab that was torn off.
+    onChange(tabs.some(({ gone }) => gone))
   }
 
   const tear = (tab: Tab) => {
     tab.gone = true
     tab.torn = 1
     freshlyTorn = true
-    last = tab
     for (const other of tabs) if (other !== tab && other.gone) other.leaving = true
     onChange(true)
   }
@@ -268,6 +268,13 @@ export function createNotice(
   const wake = () => {
     breeze.begin()
     loop.start()
+  }
+
+  // A clipboard write may finish during a different pull or after a resize.
+  const stampFor = (tab: Tab) => () => {
+    if (tabs[tab.index] !== tab) return
+    tab.stamped = true
+    wake()
   }
 
   const letGo = () => {
@@ -456,7 +463,7 @@ export function createNotice(
         stamp: 0,
       })
     }
-    held = last = auto = null
+    held = auto = null
     onChange(false)
     wake()
   }
@@ -497,10 +504,11 @@ export function createNotice(
         onChange(tabs.some(({ gone }) => gone))
       }
       wake()
-      return tore && !undo
+      return tore && !undo ? stampFor(tab) : undefined
     },
     pull() {
-      if (held || !tabs.length) return
+      if (held) return auto ? stampFor(held) : undefined
+      if (!tabs.length) return
       const whole = tabs.filter(({ gone }) => !gone)
       if (!whole.length) reset()
       const choices = whole.length ? whole : tabs
@@ -509,16 +517,12 @@ export function createNotice(
         tear(tab)
         tab.resting = true
         wake()
-        return
+      } else {
+        take(tab, NODES - 3)
+        auto = { x: tab.x, y: TOP + grip * GAP, seconds: 0 }
+        hand = { x: auto.x, y: auto.y }
       }
-      take(tab, NODES - 3)
-      auto = { x: tab.x, y: TOP + grip * GAP, seconds: 0 }
-      hand = { x: auto.x, y: auto.y }
-    },
-    stamp() {
-      const tab = held ?? last
-      if (tab) tab.stamped = true
-      wake()
+      return stampFor(tab)
     },
     reset,
     destroy() {

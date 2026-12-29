@@ -110,6 +110,37 @@ test.describe('trees', () => {
     )
   })
 
+  test('choosing a size with the keyboard takes over a drag', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'mouse only')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await trackPaints(page)
+    await page.goto('/open-source')
+    await openPanel(page, TREES)
+    const mobile = plant(gallery(page), 'Mobile')
+    await mobile.hover()
+    const box = (await mobile.boundingBox())!
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.down()
+    await page.mouse.move(x, y - 70, { steps: 5 })
+    await expect(mobile).toHaveAccessibleName('Mobile, Button')
+    const seed = button(gallery(page), 'Seed')
+    await seed.focus()
+    await page.keyboard.press('Enter')
+    await expect(mobile).toHaveAccessibleName('Mobile, Tabs')
+    await page.mouse.move(x, y - 180, { steps: 4 })
+    await page.mouse.up()
+    await expect(seed).toHaveAttribute('aria-pressed', 'true')
+    await expect(mobile).toHaveAccessibleName('Mobile, Tabs')
+
+    // The next drag starts at the drawn height, which should also be Seed.
+    await expectAtRest(page)
+    await mobile.hover()
+    await page.mouse.down()
+    await page.mouse.move(x, y - 12, { steps: 3 })
+    await page.mouse.up()
+    await expect(mobile).toHaveAccessibleName('Mobile, Tabs')
+  })
+
   test('a press let go somewhere else does not hold on to the plant', async ({
     page,
     isMobile,

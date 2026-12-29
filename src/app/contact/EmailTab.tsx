@@ -38,7 +38,7 @@ export default function EmailTab() {
   const [torn, setTorn] = useState(false)
   const [message, setMessage] = useState('')
 
-  const copy = async () => {
+  const copy = async (stamp?: () => void) => {
     const attempt = ++attempts.current
     // Emptied first, so a second copy is announced as well.
     setMessage('')
@@ -46,7 +46,7 @@ export default function EmailTab() {
     const address = addressRef.current
     if (!address || attempt !== attempts.current) return
     if (copied) {
-      notice.current?.stamp()
+      stamp?.()
       setMessage('Copied. It’s ready to paste.')
       return
     }
@@ -121,9 +121,9 @@ export default function EmailTab() {
     hold.current = null
     if (!held.pulling) return
     // A gesture the system took away was not a choice: the tab goes back and nothing is copied.
-    const tore = notice.current?.release(event.type === 'pointercancel')
+    const stamp = notice.current?.release(event.type === 'pointercancel')
     // Letting go is the moment every browser allows a copy, with a mouse and with a finger.
-    if (tore) void copy()
+    if (stamp) void copy(stamp)
   }
 
   return (
@@ -155,8 +155,7 @@ export default function EmailTab() {
           className={`${ui.button} ${ui.primary}`}
           onClick={() => {
             // Copied right away: a browser may refuse it once the paper has torn.
-            void copy()
-            notice.current?.pull()
+            void copy(notice.current?.pull())
           }}
         >
           Copy email

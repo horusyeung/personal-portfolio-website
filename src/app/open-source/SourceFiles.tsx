@@ -15,7 +15,7 @@ import ui from '@/components/examples/exampleUi'
 import { focusInView } from '@/components/examples/focusInView'
 import Segmented from '@/components/examples/Segmented'
 import PanelHead from '@/components/PanelHead'
-import { letGoElsewhere } from '@/components/panelKit'
+import { letGoElsewhere, lostChildCapture } from '@/components/panelKit'
 import { SOURCE_REVISION, sourceExcerpts, type SourceExcerpt } from './sourceExcerpts'
 import styles from './SourceFiles.module.css'
 
@@ -136,6 +136,7 @@ export default function SourceFiles() {
     fanOut(held.at)
   }
   const onPointerEnd = (event: ReactPointerEvent) => {
+    if (lostChildCapture(event)) return
     const held = drag.current
     if (!held || held.pointer !== event.pointerId || held.ended) return
     if (!held.moved) {

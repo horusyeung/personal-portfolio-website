@@ -170,6 +170,33 @@ test.describe('Take an email tab', () => {
     await expect(page.getByTestId('notice')).toHaveAttribute('data-torn')
   })
 
+  test('a narrower notice can lose the only torn tab', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await replaceClipboard(page)
+    await openExtra(page, TAB)
+    const notice = page.getByTestId('notice')
+    const putBack = button(extras(page), 'Put the tabs back')
+    const resize = (width: number) =>
+      notice.evaluate((node, pixels) => {
+        node.style.width = `${pixels}px`
+        window.dispatchEvent(new Event('resize'))
+      }, width)
+    // Tear off the last of nine 40px tabs, then shrink the notice to seven.
+    await resize(440)
+    const { x, y } = await middleTab(page)
+    await page.mouse.move(x + 160, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 160, y + 95)
+    await expect(notice).toHaveAttribute('data-torn')
+    await page.mouse.up()
+    await expect(message(page)).toHaveText('Copied. It’s ready to paste.')
+    await resize(390)
+    await expect(putBack).toHaveAttribute('aria-disabled', 'true')
+    await expect(notice).not.toHaveAttribute('data-torn')
+    expect(await copies(page)).toHaveLength(1)
+  })
+
   test('a tab copies once it is torn off and let go, not before', async ({ page }) => {
     await replaceClipboard(page)
     await openExtra(page, TAB)

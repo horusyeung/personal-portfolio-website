@@ -12,7 +12,7 @@ import ui from '@/components/examples/exampleUi'
 import Segmented from '@/components/examples/Segmented'
 import type { PanelProps } from '@/components/OptionalPanels'
 import PanelHead from '@/components/PanelHead'
-import { letGoElsewhere } from '@/components/panelKit'
+import { letGoElsewhere, lostChildCapture } from '@/components/panelKit'
 import { createGarden, type Garden } from './gardenDrawing'
 import {
   fileName,
@@ -53,6 +53,8 @@ type Drag = {
   y: number
   from: number
   moved: boolean
+  /** A size was chosen with the keyboard while the pointer was still down. */
+  superseded?: boolean
   /** Let go, but the click that follows is still on its way. */
   ended?: boolean
 }
@@ -121,6 +123,7 @@ export default function RepositoryTrees({ project }: PanelProps) {
   const move = (event: ReactPointerEvent) => {
     const held = drag.current
     if (!held || held.pointer !== event.pointerId || held.ended || !garden.current) return
+    if (held.superseded) return
     const dx = event.clientX - held.x
     const dy = event.clientY - held.y
     if (!held.moved) {
@@ -138,6 +141,7 @@ export default function RepositoryTrees({ project }: PanelProps) {
     setSize(held.index, clamp(Math.round(size), 0, 2))
   }
   const end = (event: ReactPointerEvent) => {
+    if (lostChildCapture(event)) return
     const held = drag.current
     if (!held || held.pointer !== event.pointerId || held.ended) return
     if (!held.moved) {
@@ -145,8 +149,10 @@ export default function RepositoryTrees({ project }: PanelProps) {
       return
     }
     held.ended = true
-    const size = garden.current?.size(held.index) ?? held.from
-    garden.current?.grow(held.index, clamp(Math.round(size), 0, 2))
+    if (!held.superseded) {
+      const size = garden.current?.size(held.index) ?? held.from
+      garden.current?.grow(held.index, clamp(Math.round(size), 0, 2))
+    }
     // The click that follows a drag is not a choice. It arrives before the next task.
     window.setTimeout(() => {
       if (drag.current === held) drag.current = null
@@ -267,6 +273,7 @@ export default function RepositoryTrees({ project }: PanelProps) {
             options={TREE_SIZES}
             selected={sizes[picked]}
             onSelect={(size) => {
+              if (drag.current?.index === picked) drag.current.superseded = true
               setSize(picked, size)
               garden.current?.grow(picked, size)
             }}

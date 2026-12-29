@@ -876,7 +876,8 @@ export function createGarden(canvas: HTMLCanvasElement, kinds: Kind[], sizes: nu
     },
     /** A pointer that moves through the leaves takes them along. */
     brush(x: number, y: number, distance: number) {
-      if (y > ground + 20 || prefersReducedMotion()) return
+      // WebKit reports a stationary pointer again as the panel scrolls into place.
+      if (distance === 0 || y > ground + 20 || prefersReducedMotion()) return
       for (const plant of plants) {
         const near = Math.max(0, 1 - Math.abs(x - plant.x) / 170)
         plant.swaySpeed = clamp(plant.swaySpeed + distance * 0.05 * near, -9, 9)

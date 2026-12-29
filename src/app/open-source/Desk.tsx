@@ -11,7 +11,7 @@ import {
 import { flushSync } from 'react-dom'
 import ui from '@/components/examples/exampleUi'
 import { focusInView } from '@/components/examples/focusInView'
-import { letGoElsewhere } from '@/components/panelKit'
+import { letGoElsewhere, lostChildCapture } from '@/components/panelKit'
 import { createDesk, type DeskStop, type DeskView } from './deskView'
 import { useGraphics } from './useGraphics'
 import styles from './Desk.module.css'
@@ -145,6 +145,7 @@ export default function Desk() {
     desk.current?.drag(x - held.x, y - held.y)
   }
   const onPointerEnd = (event: ReactPointerEvent) => {
+    if (lostChildCapture(event)) return
     const held = drag.current
     if (!held || held.pointer !== event.pointerId) return
     drag.current = null

@@ -397,6 +397,33 @@ test.describe('motion', () => {
     await expectShortBreeze(page)
   })
 
+  test('a horizontal touch keeps turning the desk after the canvas gives up capture', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'touch through the DevTools protocol')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const dialog = await openSheet(page)
+    await openPanel(dialog, DESK)
+    const room = dialog.getByTestId('desk-room')
+    await room.scrollIntoViewIfNeeded()
+    const { x, y, width, height } = (await room.boundingBox())!
+    const client = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove', part: number) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: x + width * part, y: y + height / 2, id: 1 }],
+      })
+    await touch('touchStart', 0.1)
+    await touch('touchMove', 0.2)
+    await touch('touchMove', 0.3)
+    const ring = button(room, 'The screen')
+    const before = await centerOf(ring)
+    await touch('touchMove', 0.8)
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    expect(Math.abs((await centerOf(ring)).x - before.x)).toBeGreaterThan(10)
+  })
+
   test('a finger scrolls past the desk without opening it', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'touch through the DevTools protocol')
     await page.setViewportSize({ width: 390, height: 500 })
