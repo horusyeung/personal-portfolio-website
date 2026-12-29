@@ -275,6 +275,8 @@ export function createCrane(
   }
 
   const loop = createLoop((seconds) => {
+    // A view transition can defer React’s cleanup until after the canvas leaves the page.
+    if (!canvas.isConnected) return false
     if (prefersReducedMotion()) {
       settle()
       return false

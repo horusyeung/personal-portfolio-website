@@ -1,17 +1,27 @@
 import { expect, type Page } from '@playwright/test'
 
-type PaintWindow = Window & { paints: number; firstPaint: number; lastPaint: number }
+type PaintWindow = Window & {
+  paints: number
+  firstPaint: number
+  lastPaint: number
+  detachedWebGL: number
+}
 
 /** Counts every picture a canvas draws, in 2D or WebGL. Call it before the page opens. */
 export async function trackPaints(page: Page) {
   await page.addInitScript(() => {
     const view = window as unknown as PaintWindow
     view.paints = 0
+    view.detachedWebGL = 0
     const count = (owner: { prototype: object } | undefined, names: string[]) => {
       const methods = owner?.prototype as Record<string, (...args: unknown[]) => unknown>
       for (const name of owner ? names : []) {
         const native = methods[name]
         methods[name] = function (this: unknown, ...args: unknown[]) {
+          if (owner !== CanvasRenderingContext2D) {
+            const canvas = (this as WebGLRenderingContext).canvas
+            if (canvas instanceof HTMLCanvasElement && !canvas.isConnected) view.detachedWebGL++
+          }
           view.lastPaint = performance.now()
           if (view.paints === 0) view.firstPaint = view.lastPaint
           view.paints++
@@ -26,6 +36,9 @@ export async function trackPaints(page: Page) {
 }
 
 export const paints = (page: Page) => page.evaluate(() => (window as unknown as PaintWindow).paints)
+
+export const detachedDraws = (page: Page) =>
+  page.evaluate(() => (window as unknown as PaintWindow).detachedWebGL)
 
 /** Waits for two more pictures, which a slow machine takes longer to draw. */
 export async function expectMoving(page: Page) {

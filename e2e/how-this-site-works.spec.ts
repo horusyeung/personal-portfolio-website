@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
+  detachedDraws,
   expectAtRest,
   expectMoving,
   expectShortBreeze,
@@ -366,6 +367,7 @@ test.describe('motion', () => {
       await button(dialog, 'Close').click()
       await expect(page.getByRole('dialog')).toHaveCount(0)
       await expectAtRest(page, 1500)
+      expect(await detachedDraws(page)).toBe(0)
     })
 
     test(`${panel}: asking for less motion finishes it at once`, async ({ page }) => {
