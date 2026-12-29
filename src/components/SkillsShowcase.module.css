@@ -70,7 +70,7 @@
   padding: 10px;
   border-radius: 15px;
   color: var(--skill-brand);
-  background: var(--mui-palette-background-paper);
+  background: var(--mui-palette-background-default);
 }
 
 .icon svg {
@@ -133,7 +133,7 @@
     padding: 24px 22px;
     border: 1px solid var(--mui-palette-divider);
     border-radius: 23px;
-    background: var(--mui-palette-background-paper);
+    background: var(--mui-palette-background-default);
     isolation: isolate;
   }
 
@@ -190,8 +190,8 @@
     border-radius: 11px;
     background: color-mix(
       in srgb,
-      var(--mui-palette-background-default) 57%,
-      var(--mui-palette-background-paper)
+      var(--mui-palette-background-paper) 57%,
+      var(--mui-palette-background-default)
     );
     text-align: left;
   }
@@ -250,7 +250,7 @@
 
   .skill:hover {
     transform: translateY(-2px);
-    background: color-mix(in srgb, var(--skill-brand) 9%, var(--mui-palette-background-paper));
+    background: color-mix(in srgb, var(--skill-brand) 9%, var(--mui-palette-background-default));
   }
 }
 

@@ -1,10 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, ViewTransition } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, ViewTransition } from 'react'
 import { createPortal } from 'react-dom'
 import Modal from '@mui/material/Modal'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import type { GithubProject } from '@/content/projects'
+import OptionalPanels from '@/components/OptionalPanels'
+import { panelsFor } from './ProjectPanels'
 import styles from './ProjectGallery.module.css'
 
 export function ProjectStatus({ status }: { status: GithubProject['status'] }) {
@@ -36,7 +38,10 @@ export default function ProjectSheet({
 }) {
   const titleId = useId()
   const descriptionId = useId()
-  const githubUnavailable = project.status === 'Coming Soon'
+  const panels = panelsFor(project)
+  // Browser history can swap the project under an open sheet. Its panel belongs to one project.
+  const [opened, setOpened] = useState<{ project: string; panel: string } | null>(null)
+  const panel = opened?.project === project.name ? opened.panel : null
   const modalRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLElement>(null)
   const mounted = useRef(true)
@@ -133,36 +138,58 @@ export default function ProjectSheet({
             aria-modal='true'
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
+            data-panel={panel ?? undefined}
           >
-            <div className={styles.sheetArtwork} aria-hidden='true'>
+            <div className={styles.sheetArtwork} aria-hidden='true' hidden={Boolean(panel)}>
               <GitHubIcon />
             </div>
             <div className={styles.sheetContent}>
               <div className={styles.headingRow}>
                 <h2 id={titleId}>{project.name}</h2>
-                <ProjectStatus status={project.status} />
+                {panel && project.url && (
+                  <a
+                    className={styles.repository}
+                    href={project.url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    GitHub <span aria-hidden='true'>↗</span>
+                  </a>
+                )}
+                {!panel && <ProjectStatus status={project.status} />}
               </div>
-              <p id={descriptionId} className={styles.description}>
+              <p id={descriptionId} className={styles.description} hidden={Boolean(panel)}>
                 {project.description}
               </p>
-              <ProjectTags tags={project.tags} />
+              {!panel && <ProjectTags tags={project.tags} />}
               <div className={styles.sheetActions}>
-                <a
-                  href={githubUnavailable ? undefined : project.url}
-                  role={githubUnavailable ? 'link' : undefined}
-                  aria-disabled={githubUnavailable || undefined}
-                  tabIndex={githubUnavailable ? -1 : undefined}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                >
-                  <GitHubIcon aria-hidden='true' />
-                  View on GitHub
-                </a>
+                {!panel && project.url && (
+                  <a href={project.url} target='_blank' rel='noopener noreferrer'>
+                    <GitHubIcon aria-hidden='true' />
+                    View on GitHub
+                  </a>
+                )}
+                {!panel && project.article && (
+                  <a href={project.article} target='_blank' rel='noopener noreferrer'>
+                    Read the article
+                  </a>
+                )}
                 <button type='button' onClick={onClose} autoFocus>
                   Close
                 </button>
               </div>
             </div>
+            {panels.length > 0 && (
+              <OptionalPanels
+                placement='sheet'
+                panels={panels}
+                open={panel}
+                onOpenChange={(id) => setOpened(id ? { project: project.name, panel: id } : null)}
+                project={project.name}
+                caption={panels.length > 1 && 'How this site works'}
+                testId='sheet-panels'
+              />
+            )}
           </section>
         </ViewTransition>
       </div>

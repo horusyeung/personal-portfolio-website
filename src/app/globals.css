@@ -113,7 +113,6 @@ html.dark .skip-link {
 
 /* Keep the Home background in the initial stylesheet to avoid another blocking request. */
 .home-hero {
-  --hero-readability-fill: rgba(255, 255, 255, 0.98);
   --hero-background:
     radial-gradient(ellipse at 18% 35%, #e6efff, transparent 64%),
     radial-gradient(ellipse at 85% 18%, #f0e8ff, transparent 62%),
@@ -123,7 +122,6 @@ html.dark .skip-link {
 }
 
 html.dark .home-hero {
-  --hero-readability-fill: rgba(0, 0, 0, 0.9);
   --hero-background:
     radial-gradient(ellipse at 18% 35%, #101a30, transparent 64%),
     radial-gradient(ellipse at 85% 18%, #1a102c, transparent 62%),
@@ -132,7 +130,6 @@ html.dark .home-hero {
 
 @media (prefers-color-scheme: dark) {
   html:not(.light):not(.dark) .home-hero {
-    --hero-readability-fill: rgba(0, 0, 0, 0.9);
     --hero-background:
       radial-gradient(ellipse at 18% 35%, #101a30, transparent 64%),
       radial-gradient(ellipse at 85% 18%, #1a102c, transparent 62%),
@@ -152,27 +149,8 @@ html.dark .home-hero {
   position: relative;
 }
 
-/* Only the secondary action needs a local tint; body copy uses the primary ink. */
-.home-hero-readable {
-  position: relative;
-  isolation: isolate;
-}
-.home-hero-readable::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -4px -8px;
-  border-radius: 12px;
-  background: var(--hero-readability-fill);
-  box-shadow: 0 0 16px 8px var(--hero-readability-fill);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .home-hero .home-hero-background {
     background: var(--mui-palette-background-default);
-  }
-  .home-hero .home-hero-readable::before {
-    display: none;
   }
 }

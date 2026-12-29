@@ -63,7 +63,7 @@ test('motion preference changes preserve the workflow viewport and allow playbac
   await replay.click()
   await expect(story).toHaveAttribute('data-phase', 'flowing')
   await expect(
-    story.locator('[data-system-scenario="microservices"] [data-system-stage]'),
+    story.locator('[data-system-scenario="ai-dev"] [data-system-stage]'),
   ).toBeInViewport()
   expect(await page.evaluate(() => scrollY)).toBe(reference)
 })

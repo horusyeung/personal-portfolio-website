@@ -1,0 +1,150 @@
+/*
+ * Colors and controls shared by the examples and the signature. The controls have global names
+ * (see exampleUi.ts), so a demo that opens later uses the copy Home already has.
+ */
+.tokens {
+  --ex-ink: var(--mui-palette-text-primary);
+  --ex-sub: var(--mui-palette-text-secondary);
+  --ex-line: var(--mui-palette-divider);
+  --ex-bg: var(--mui-palette-background-default);
+  --ex-panel: var(--mui-palette-background-paper);
+  --ex-link: var(--mui-palette-primary-link);
+  --ex-raise: #e8e8ed;
+  --ex-press: #dcdce1;
+  /* Secondary ink on a raised surface, where the usual one falls just short of 4.5:1. */
+  --ex-sub-raise: #636368;
+  --ex-bad: #c9202a;
+  --ex-good: #1d7a35;
+  --ex-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(html.dark) .tokens {
+  --ex-raise: #2c2c2e;
+  --ex-press: #3a3a3c;
+  --ex-sub-raise: var(--ex-sub);
+  --ex-bad: #ff6961;
+  --ex-good: #30d158;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(html:not(.light):not(.dark)) .tokens {
+    --ex-raise: #2c2c2e;
+    --ex-press: #3a3a3c;
+    --ex-sub-raise: var(--ex-sub);
+    --ex-bad: #ff6961;
+    --ex-good: #30d158;
+  }
+}
+
+:where(.tokens) :global(.ex-bar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+}
+
+:where(.tokens) :global(.ex-button) {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ex-raise);
+  color: var(--ex-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.tokens) :global(.ex-button):focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 3px;
+}
+
+:where(.tokens) :global(.ex-button):disabled,
+:where(.tokens) :global(.ex-button)[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+:where(.tokens) :global(.ex-primary) {
+  background: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+}
+
+:where(.tokens) :global(.ex-plain) {
+  padding: 0 12px;
+  background: none;
+  color: var(--ex-link);
+}
+
+@media (hover: hover) {
+  :where(.tokens) :global(.ex-button):not(:disabled, [aria-disabled='true']):hover {
+    background: var(--ex-press);
+  }
+
+  :where(.tokens) :global(.ex-primary):not(:disabled, [aria-disabled='true']):hover {
+    background: var(--mui-palette-primary-dark);
+  }
+
+  :where(.tokens) :global(.ex-plain):not(:disabled, [aria-disabled='true']):hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+:where(.tokens) :global(.ex-note) {
+  max-width: 520px;
+  margin: 12px auto 0;
+  color: var(--ex-sub);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+:where(.tokens) :global(.ex-status) {
+  color: var(--ex-sub);
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 430px) {
+  :where(.tokens) :global(.ex-button) {
+    padding: 0 17px;
+    font-size: 15px;
+  }
+
+  :where(.tokens) :global(.ex-plain) {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.tokens) :global(.ex-button) {
+    transition:
+      background-color 0.2s,
+      transform 0.15s,
+      opacity 0.2s;
+  }
+
+  :where(.tokens) :global(.ex-button):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.tokens) :global(.ex-button) {
+    border: 1px solid ButtonText;
+  }
+}

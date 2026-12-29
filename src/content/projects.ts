@@ -1,22 +1,25 @@
-export type ProjectStatus = 'Live' | 'Coming Soon'
-
 export type GithubProject = {
   name: string
   description: string
   tags: string[]
-  url: string
-  status: ProjectStatus
+  status: 'Live'
+  /** The public repository. Without one, the card and its sheet show no link. */
+  url?: string
+  /** An article about the project, for its sheet. */
+  article?: string
+  /** The picture on its card. */
+  plant: { label: string; color: string; leafAngle: number }
 }
 
 export const githubProjects: GithubProject[] = [
-  // ── Live ────────────────────────────────────────────────────────────────────
   {
     name: 'project-structures',
     description:
-      'Production-ready project structures and boilerplates for Next.js, Nest.js, React Native and monorepo setups, used in real fintech products.',
+      'Guides for organizing Next.js, Nest.js and React Native projects, with conventions for testing and working in a monorepo.',
     tags: ['reactjs', 'nextjs', 'react-native', 'expo', 'turborepo'],
     url: 'https://github.com/horusyeung/project-structures',
     status: 'Live',
+    plant: { label: 'Guide', color: '#4eab79', leafAngle: 26 },
   },
   {
     name: 'personal-portfolio-website',
@@ -25,30 +28,24 @@ export const githubProjects: GithubProject[] = [
     tags: ['nextjs', 'reactjs', 'material-ui'],
     url: 'https://github.com/horusyeung/personal-portfolio-website',
     status: 'Live',
+    plant: { label: 'Live site', color: '#508cd8', leafAngle: 50 },
   },
   {
     name: 'react-native-starter',
     description:
-      'A React Native starter with Expo, navigation, state management and common mobile patterns, ready for production apps.',
+      'A React Native starter built with Expo, TypeScript, React Navigation and Redux Toolkit.',
     tags: ['react-native', 'expo', 'redux-toolkit', 'react-navigation'],
     url: 'https://github.com/horusyeung/react-native-starter',
     status: 'Live',
+    plant: { label: 'Starter', color: '#079994', leafAngle: 37 },
   },
   {
     name: 'nextjs-nestjs-fullstack-starter',
     description:
-      'A full-stack starter with a Next.js frontend and a Nest.js backend, including authentication, database setup, API integration and deployment config.',
+      'A Next.js frontend and a Nest.js API with a health check, a Prisma schema and PostgreSQL running in Docker.',
     tags: ['nextjs', 'nestjs', 'postgresql', 'prisma', 'docker'],
     url: 'https://github.com/horusyeung/nextjs-nestjs-fullstack-starter',
     status: 'Live',
-  },
-  // ── Coming Soon ─────────────────────────────────────────────────────────────
-  {
-    name: 'ai-augmented-dev-workflow',
-    description:
-      'An AI-augmented development workflow built on agent orchestration, showing how AI agents work together on planning, coding, review and deployment.',
-    tags: ['ai-agents', 'orchestration', 'devops'],
-    url: 'https://github.com/horusyeung/ai-augmented-dev-workflow',
-    status: 'Coming Soon',
+    plant: { label: 'Starter', color: '#b18349', leafAngle: 63 },
   },
 ]

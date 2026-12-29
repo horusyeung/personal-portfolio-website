@@ -5,7 +5,6 @@ const PROJECTS = [
   'personal-portfolio-website',
   'react-native-starter',
   'nextjs-nestjs-fullstack-starter',
-  'ai-augmented-dev-workflow',
 ]
 
 test.describe('Open Source Page', () => {
@@ -25,10 +24,11 @@ test.describe('Open Source Page', () => {
     }
   })
 
-  test('shows correct status badges', async ({ page }) => {
-    const projects = page.getByTestId('projects-section')
-    await expect(projects).toContainText('Live')
-    await expect(projects).toContainText('Coming Soon')
+  test('shows four published projects and no placeholder', async ({ page }) => {
+    const cards = page.getByTestId('project-gallery').locator('article')
+    await expect(cards).toHaveCount(4)
+    await expect(cards.getByText('Live', { exact: true })).toHaveCount(4)
+    await expect(page.locator('main')).not.toContainText('Coming Soon')
   })
 
   test('project cards link to GitHub', async ({ page }) => {

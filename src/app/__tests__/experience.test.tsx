@@ -1,9 +1,11 @@
 import type { ComponentProps } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ThemeProvider } from '@mui/material/styles'
 import { createAppTheme } from '@/lib/theme'
 import ExperiencePage from '@/app/experience/page'
+import { readingTime, summarySections, wordsOf } from '@/app/experience/summaryText'
 
 vi.mock('next/link', () => ({
   default: ({ children, href, ...props }: ComponentProps<'a'>) => (
@@ -67,6 +69,16 @@ describe('ExperiencePage', () => {
     expect(screen.getByText('Pure Group')).toBeInTheDocument()
   })
 
+  it('shows the Juno Markets lead role as finished, in the past tense', () => {
+    renderWithTheme(<ExperiencePage />)
+    expect(screen.getByText('Jan 2024 – Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText(/^Led a 5-person frontend team .* and coded daily/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/^With the team, maintained 10 web apps .* and owned every App Store/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Present/)).not.toBeInTheDocument()
+  })
+
   it('renders "Education" section', () => {
     renderWithTheme(<ExperiencePage />)
     expect(screen.getByText('Education')).toBeInTheDocument()
@@ -92,5 +104,54 @@ describe('ExperiencePage', () => {
     expect(screen.getByText('Meta React Native Specialization')).toBeInTheDocument()
     expect(screen.getByText('Automated Software Testing with Playwright')).toBeInTheDocument()
     expect(screen.getByText('Agile with Atlassian Jira')).toBeInTheDocument()
+  })
+
+  it('puts the zoom right after the service it illustrates', async () => {
+    renderWithTheme(<ExperiencePage />)
+    const bullet = screen.getByText(/^Built one of the Nest.js services/).closest('li')!
+    expect(
+      await within(bullet).findByRole('button', { name: 'Zoom from a pixel to the team' }),
+    ).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('swaps the history for the summary and back', async () => {
+    const user = userEvent.setup()
+    Element.prototype.scrollIntoView = vi.fn()
+    renderWithTheme(<ExperiencePage />)
+    const history = ['work-experience', 'education-section', 'certifications-section']
+    await user.click(await screen.findByRole('button', { name: 'Read the 10-second summary' }))
+
+    const summary = await screen.findByTestId('resume-summary')
+    expect(summary).toHaveTextContent('Led a 5-person frontend team.')
+    expect(summary).toHaveTextContent('Cut page load from 3.5s to 0.7s.')
+    expect(summary).not.toHaveTextContent('and coded daily')
+    history.forEach((id) => expect(screen.getByTestId(id)).not.toBeVisible())
+
+    await user.click(screen.getByRole('button', { name: '30 seconds' }))
+    expect(summary).toHaveTextContent('Led a 5-person frontend team and coded daily.')
+    expect(screen.getByRole('status')).toHaveTextContent('121 words, about 30 seconds to read')
+
+    await user.click(screen.getByRole('button', { name: 'Full history' }))
+    history.forEach((id) => expect(screen.getByTestId(id)).toBeVisible())
+    expect(screen.queryByTestId('resume-summary')).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Read the 10-second summary' })).toHaveFocus(),
+    )
+  })
+})
+
+describe('the short résumé', () => {
+  it('takes as long as its buttons promise', () => {
+    expect(readingTime('short')).toEqual({ words: 39, seconds: 10 })
+    expect(readingTime('long')).toEqual({ words: 121, seconds: 30 })
+  })
+
+  it('keeps every short word, in order, in the longer version', () => {
+    for (const line of summarySections.flatMap(({ title, lines }) => [title, ...lines])) {
+      const short = wordsOf(line, 'short', 'x').map(({ id }) => id)
+      const long = wordsOf(line, 'long', 'x').map(({ id }) => id)
+      expect(long.filter((id) => short.includes(id))).toEqual(short)
+      expect(new Set(long).size).toBe(long.length)
+    }
   })
 })

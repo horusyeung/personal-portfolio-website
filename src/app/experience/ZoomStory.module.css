@@ -1,0 +1,117 @@
+.view {
+  display: block;
+  width: 100%;
+  height: clamp(216px, 38vw, 240px);
+}
+
+.caption {
+  /* Room for a second line, so the slider below stays put from stop to stop. */
+  min-height: 82px;
+  margin-top: 8px;
+}
+
+.caption strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.caption span {
+  display: block;
+  max-width: 440px;
+  margin: 2px auto 0;
+  color: var(--ex-sub);
+  text-wrap: balance;
+}
+
+.range {
+  display: block;
+  appearance: none;
+  width: min(100%, 440px);
+  height: 44px;
+  margin: 0 auto;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--ex-link), var(--ex-link)) 0 / var(--at, 0%) 100% no-repeat,
+    var(--ex-line);
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ex-line);
+}
+
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ex-link);
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 12%),
+    0 3px 9px rgb(0 0 0 / 30%);
+}
+
+.range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 12%),
+    0 3px 9px rgb(0 0 0 / 30%);
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.actions button {
+  padding-inline: 16px;
+}
+
+@media (max-width: 359px) {
+  .actions button {
+    padding-inline: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .range {
+    appearance: auto;
+  }
+}

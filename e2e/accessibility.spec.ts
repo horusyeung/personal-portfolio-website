@@ -91,7 +91,7 @@ test.describe('Accessibility', () => {
       card.getByRole('link', { name: 'GitHub repository for project-structures', exact: true }),
     ).toHaveAttribute('href', 'https://github.com/horusyeung/project-structures')
     await expect(card.getByRole('heading', { name: 'project-structures', level: 2 })).toHaveCount(1)
-    await expect(card).toContainText('Production-ready project structures')
+    await expect(card).toContainText('Guides for organizing Next.js')
     await expect(card.locator('a button, button a')).toHaveCount(0)
   })
 

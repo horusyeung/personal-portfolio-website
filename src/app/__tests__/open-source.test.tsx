@@ -60,7 +60,6 @@ describe('OpenSourcePage', () => {
 
   it('renders all project names', () => {
     renderWithTheme(<OpenSourcePage />)
-    expect(screen.getByText('ai-augmented-dev-workflow')).toBeInTheDocument()
     expect(screen.getByText('project-structures')).toBeInTheDocument()
     expect(screen.getByText('nextjs-nestjs-fullstack-starter')).toBeInTheDocument()
     expect(screen.getByText('react-native-starter')).toBeInTheDocument()
@@ -73,9 +72,10 @@ describe('OpenSourcePage', () => {
     expect(live.length).toBe(4)
   })
 
-  it('shows "Coming Soon" status badge', () => {
+  it('lists only published projects', () => {
     renderWithTheme(<OpenSourcePage />)
-    const comingSoon = screen.getAllByText('Coming Soon')
-    expect(comingSoon.length).toBe(1)
+    expect(screen.getAllByRole('article')).toHaveLength(4)
+    expect(screen.queryByText('ai-augmented-dev-workflow')).not.toBeInTheDocument()
+    expect(screen.queryByText('Coming Soon')).not.toBeInTheDocument()
   })
 })

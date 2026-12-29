@@ -1,0 +1,204 @@
+.folds {
+  text-align: left;
+}
+
+.air {
+  position: relative;
+  height: clamp(240px, 80vw, 330px);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.air:active {
+  cursor: grabbing;
+}
+
+.air[data-crease] {
+  cursor: pointer;
+}
+
+.air canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shadow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 55%), rgb(0 0 0 / 22%) 50%, transparent);
+  pointer-events: none;
+}
+
+:global(html.dark) .shadow {
+  background: radial-gradient(
+    closest-side,
+    rgb(120 140 175 / 30%),
+    rgb(120 140 175 / 10%) 52%,
+    transparent
+  );
+}
+
+.grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: inherit;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grip::before {
+  position: absolute;
+  inset: 15px;
+  border: 7px solid #0071e3;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 9px rgb(0 0 0 / 35%);
+  content: '';
+}
+
+.grip:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: -8px;
+}
+
+/* Without WebGL: the chosen pattern, lying flat. */
+.flat {
+  width: 100%;
+  max-width: 230px;
+  margin: 16px auto;
+  transform: rotate(-6deg);
+}
+
+.flat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.text {
+  min-height: 128px;
+}
+
+.text p {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--ex-sub);
+  font-size: 16px;
+}
+
+.text .count {
+  margin: 0 0 6px;
+  color: var(--ex-link);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.text h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 6px -4px 0;
+}
+
+.patterns button {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.patterns svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.patterns button[aria-pressed='true'] {
+  background: var(--ex-raise);
+}
+
+.patterns button[aria-pressed='true'] path {
+  stroke: #ffe28a;
+}
+
+.patterns button:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .patterns button:hover {
+    background: var(--ex-raise);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.foot button {
+  padding-inline: 13px;
+  font-size: 15px;
+}
+
+.explored {
+  margin: 0 0 0 4px;
+  color: var(--ex-sub);
+  font-size: 13px;
+}
+
+@media (max-width: 599px) {
+  .text {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 359px) {
+  .text {
+    min-height: 172px;
+  }
+}
+
+@media (forced-colors: active) {
+  .grip::before {
+    border-color: Highlight;
+  }
+
+  .patterns button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

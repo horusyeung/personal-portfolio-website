@@ -4,6 +4,7 @@ import { Box, Container, Typography } from '@mui/material'
 import { githubProjects } from '@/content/projects'
 import OpenSourceIntro from './OpenSourceIntro'
 import ProjectGallery from './ProjectGallery'
+import { GalleryTrees } from './ProjectPanels'
 
 export const metadata: Metadata = {
   title: 'Open Source',
@@ -78,6 +79,7 @@ export default function OpenSourcePage() {
         }}
       >
         <Container maxWidth={false} sx={{ maxWidth: 780 }}>
+          <GalleryTrees />
           <ProjectGallery projects={githubProjects} />
         </Container>
       </Box>

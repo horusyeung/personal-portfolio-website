@@ -1,0 +1,224 @@
+.desk {
+  text-align: left;
+}
+
+.room {
+  position: relative;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 20px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(120% 90% at 50% 26%, #fbfbfd, #d9dce2 88%);
+}
+
+:global(html.dark) .room {
+  background: radial-gradient(120% 90% at 50% 30%, #26282d, #0d0e10 78%);
+}
+
+.room:active {
+  cursor: grabbing;
+}
+
+.room:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 2px;
+}
+
+.room canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A white frame. Its shadow hides the desk around the picture until the photo opens. */
+.photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 250px;
+  margin: -125px 0 0 -150px;
+  border: 10px solid #fff;
+  border-bottom-width: 36px;
+  outline: 1px solid rgb(0 0 0 / 8%);
+  box-shadow:
+    0 0 0 1200px var(--ex-bg),
+    0 26px 60px rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+
+.photo span {
+  position: absolute;
+  right: 0;
+  bottom: -29px;
+  left: 0;
+  color: #6e6e73;
+  font-size: 14px;
+  text-align: center;
+}
+
+.room[data-entered] .photo {
+  opacity: 0;
+  box-shadow: 0 0 0 1200px transparent;
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ring::before {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 6px solid #0071e3;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 95%);
+  box-shadow:
+    0 0 0 calc(var(--near, 0) * 7px) rgb(41 151 255 / 35%),
+    0 2px 8px rgb(0 0 0 / 50%);
+  content: '';
+  transform: scale(calc(0.72 + var(--near, 0) * 0.34));
+}
+
+/* The name shows once its thing is near the middle. It may lie across another ring. */
+.ring span {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgb(20 20 24 / 82%);
+  opacity: calc(var(--near, 0) * 1.8 - 0.5);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.ring:focus-visible {
+  outline: none;
+}
+
+.ring:focus-visible::before {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ring:focus-visible span {
+  opacity: 1;
+}
+
+.story {
+  min-height: 126px;
+  margin-top: 16px;
+}
+
+.story p {
+  max-width: 60ch;
+  margin: 5px 0 0;
+  color: var(--ex-sub);
+  font-size: 16px;
+}
+
+.story .place {
+  margin: 0 0 4px;
+  color: var(--ex-link);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.story h3 {
+  margin: 0;
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 7px;
+  margin-top: 12px;
+}
+
+.foot button {
+  padding-inline: 13px;
+  font-size: 15px;
+}
+
+.foot .tour {
+  margin-left: auto;
+  padding-inline: 4px;
+}
+
+@media (max-width: 599px) {
+  /* On its own row here, in line with the buttons above it. */
+  .foot .back {
+    padding-inline: 4px;
+  }
+
+  .story {
+    min-height: 144px;
+  }
+
+  .story h3 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 359px) {
+  .photo {
+    width: 262px;
+    margin-left: -131px;
+  }
+
+  .foot button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition:
+      opacity 0.7s 0.1s,
+      transform 0.9s cubic-bezier(0.4, 0, 0.1, 1),
+      box-shadow 0.5s;
+  }
+
+  .room[data-entered] .photo {
+    transform: scale(1.7);
+  }
+}
+
+@media (forced-colors: active) {
+  .room {
+    border: 1px solid CanvasText;
+  }
+
+  .ring::before {
+    border-color: Highlight;
+  }
+}

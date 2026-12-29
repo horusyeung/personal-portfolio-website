@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type MouseEvent } from 'react'
 import { Box, Container, Typography, Button } from '@mui/material'
 import Link from 'next/link'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
@@ -10,18 +10,32 @@ import AboutScrollText from '@/components/AboutScrollText'
 import AboutHeading from '@/components/AboutHeading'
 import SystemStory from '@/components/SystemStory'
 import CtaGlow from '@/components/CtaGlow'
+import HyGreeting from '@/components/HyGreeting'
+import HomeExamples, { type HomeExamplesHandle } from '@/components/examples/HomeExamples'
+import { EXAMPLES_ID } from '@/components/examples/exampleList'
+import Signature from '@/components/examples/Signature'
 import SkillsShowcase from '@/components/SkillsShowcase'
 import { BIO, JOB_TITLE } from '@/content/site'
 import { useEntranceAnimation } from '@/lib/motion'
 
 const heroSentenceBreak = BIO.hero.indexOf('. ') + 1
 
+/** Phones and short windows: keep the greeting, name and all three actions close together. */
+const COMPACT_HERO = '@media (max-width: 600px), (max-height: 700px)'
+
 export default function HomeContent() {
   const heroRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLHeadingElement>(null)
   const overlineRef = useRef<HTMLDivElement>(null)
   const ctaRef = useRef<HTMLDivElement>(null)
-  const statsRef = useRef<HTMLDivElement>(null)
+  const examplesRef = useRef<HomeExamplesHandle>(null)
+
+  // A plain anchor without JavaScript; with it, the checkout starts fresh and takes the focus.
+  const reviewTheFix = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    examplesRef.current?.open('checkout')
+  }
 
   useEntranceAnimation(() => {
     const tl = gsap.timeline({ delay: 0.2 })
@@ -48,17 +62,7 @@ export default function HomeContent() {
       )
     }
 
-    // #4 — Stats fade in
-    if (statsRef.current) {
-      tl.fromTo(
-        statsRef.current,
-        { opacity: 0, y: 15 },
-        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
-        '-=0.3',
-      )
-    }
-
-    // #5 — Hero parallax fade-out on scroll
+    // #4 — Hero parallax fade-out on scroll
     if (heroRef.current) {
       gsap.to(heroRef.current, {
         opacity: 0,
@@ -98,7 +102,12 @@ export default function HomeContent() {
         <Container
           maxWidth={false}
           className='home-hero-content'
-          sx={{ maxWidth: 780, textAlign: 'center', py: { xs: 8, md: 10 } }}
+          sx={{
+            maxWidth: 780,
+            textAlign: 'center',
+            py: 'clamp(28px, 5vh, 60px)',
+            [COMPACT_HERO]: { py: '26px' },
+          }}
         >
           {/* Overline */}
           <Typography
@@ -110,11 +119,14 @@ export default function HomeContent() {
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
               color: 'text.primary',
+              textWrap: 'balance',
               mb: 2,
             }}
           >
             {JOB_TITLE}
           </Typography>
+
+          <HyGreeting />
 
           {/* The name stays unframed in the initial HTML. */}
           <Typography
@@ -134,7 +146,7 @@ export default function HomeContent() {
             Horus Yeung
           </Typography>
 
-          {/* Keep both sentences visible from the first server render. */}
+          {/* Keep both paragraphs visible from the first server render. */}
           <Typography
             className='home-hero-subtitle'
             sx={{
@@ -142,6 +154,7 @@ export default function HomeContent() {
               mx: 'auto',
               maxWidth: 600,
               color: 'text.primary',
+              [COMPACT_HERO]: { mt: '18px' },
             }}
           >
             <Box
@@ -184,6 +197,7 @@ export default function HomeContent() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: { xs: 2, sm: 3 },
+              [COMPACT_HERO]: { mt: 3 },
             }}
           >
             <Button
@@ -218,7 +232,6 @@ export default function HomeContent() {
               View Experience
             </Button>
             <Box
-              className='home-hero-readable'
               data-testid='cta-contact'
               component={Link}
               href='/contact'
@@ -260,18 +273,39 @@ export default function HomeContent() {
             </Box>
           </Box>
 
-          {/* Stats */}
-          <Box ref={statsRef} data-intro sx={{ mt: 5 }}>
-            <Typography
-              sx={{
-                fontSize: '14px',
-                fontWeight: 500,
-                color: 'text.primary',
-                letterSpacing: '0.02em',
-              }}
-            >
-              6+ Years &middot; Full Stack
-            </Typography>
+          <Box
+            component='a'
+            href={`#${EXAMPLES_ID}`}
+            data-testid='cta-ship-it'
+            onClick={reviewTheFix}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 44,
+              mt: '14px',
+              px: '13px',
+              py: 1,
+              borderRadius: '99px',
+              color: 'primary.text',
+              fontSize: '15px',
+              fontWeight: 500,
+              lineHeight: 1.2,
+              letterSpacing: '-0.012em',
+              textDecoration: 'none',
+              '&:hover': {
+                // Any stronger, and the link falls below 4.5:1 on the light gradient.
+                bgcolor: 'color-mix(in srgb, var(--mui-palette-primary-link) 5%, transparent)',
+              },
+              '&:focus-visible': {
+                outline: '3px solid',
+                outlineColor: 'primary.link',
+                outlineOffset: 2,
+              },
+              [COMPACT_HERO]: { mt: '6px' },
+            }}
+          >
+            Would you ship this AI fix?&nbsp;<span aria-hidden='true'>&darr;</span>
           </Box>
         </Container>
       </Box>
@@ -285,20 +319,22 @@ export default function HomeContent() {
         <Container maxWidth={false} sx={{ maxWidth: 780 }}>
           <AboutHeading />
           <AboutScrollText>
-            Designed a microservice architecture from scratch. Lead a distributed team of 5
-            engineers while coding daily, managing cross-timezone sprints, coding standards and
-            CI/CD pipelines. Use AI-augmented development workflows to speed up delivery and raise
-            code quality.
+            I use AI to plan features, write and review code, and triage bugs. I led a distributed
+            frontend team of five and shipped web and mobile products. I also designed a
+            microservice architecture from scratch.
           </AboutScrollText>
           <SystemStory />
         </Container>
       </Box>
 
+      {/* ===== INTERACTIVE EXAMPLES ===== */}
+      <HomeExamples ref={examplesRef} />
+
       {/* ===== TECHNICAL SKILLS SECTION ===== */}
       <Box
         data-testid='skills-section'
         component='section'
-        sx={{ bgcolor: 'background.default', py: { xs: '80px', md: '120px' } }}
+        sx={{ bgcolor: 'background.paper', py: { xs: '80px', md: '120px' } }}
       >
         <Container maxWidth={false} sx={{ maxWidth: 1200 }}>
           <ScrollReveal>
@@ -326,7 +362,7 @@ export default function HomeContent() {
       <Box
         data-testid='cta-section'
         component='section'
-        sx={{ bgcolor: 'background.paper', py: { xs: '80px', md: '120px' } }}
+        sx={{ bgcolor: 'background.default', py: { xs: '80px', md: '120px' } }}
       >
         <Container maxWidth={false} sx={{ maxWidth: 600, textAlign: 'center' }}>
           <ScrollReveal distance={0}>
@@ -396,6 +432,7 @@ export default function HomeContent() {
               </Box>
             </CtaGlow>
           </ScrollReveal>
+          <Signature />
         </Container>
       </Box>
     </Box>

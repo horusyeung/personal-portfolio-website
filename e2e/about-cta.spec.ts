@@ -2,7 +2,7 @@ import { expect, test, type Locator } from '@playwright/test'
 import { clickNavLink } from './helpers/navigation'
 
 const ABOUT_COPY =
-  'Designed a microservice architecture from scratch. Lead a distributed team of 5 engineers while coding daily, managing cross-timezone sprints, coding standards and CI/CD pipelines. Use AI-augmented development workflows to speed up delivery and raise code quality.'
+  'I use AI to plan features, write and review code, and triage bugs. I led a distributed frontend team of five and shipped web and mobile products. I also designed a microservice architecture from scratch.'
 
 const closingLink = (section: Locator) => section.getByRole('link', { name: 'Get in touch' })
 

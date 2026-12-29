@@ -67,7 +67,7 @@
 .story:has([data-system-choice='delivery']:checked) [data-system-scenario='delivery'],
 .story:has([data-system-choice='ai-dev']:checked) [data-system-scenario='ai-dev'],
 .story:has([data-system-choice='ai-triage']:checked) [data-system-scenario='ai-triage'] {
-  display: block;
+  display: var(--panel-display, block);
 }
 
 .stage {
@@ -380,6 +380,33 @@
   color: var(--mui-palette-text-secondary);
   font-size: 10px;
   line-height: 1.45;
+}
+
+/* Keep Replay next to the diagram. On phones the AI tools and testing notes
+   otherwise push the last step offscreen when the button receives focus. */
+@supports (grid-template-rows: subgrid) {
+  .story:has([data-system-choice^='ai-']:checked) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel:has(.agentTools) {
+    --panel-display: grid;
+    grid-area: 2 / 1 / span 5;
+    grid-template-rows: subgrid;
+  }
+
+  .agentTools {
+    grid-row: 4;
+  }
+
+  .panel:has(.agentTools) .testing {
+    grid-row: 5;
+  }
+
+  .story:has([data-system-choice^='ai-']:checked) .caption {
+    grid-area: 4 / 1;
+  }
 }
 
 .replay {

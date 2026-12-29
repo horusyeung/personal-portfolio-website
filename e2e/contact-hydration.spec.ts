@@ -4,7 +4,8 @@ test('Contact hydrates safely with its server-rendered footer already in view', 
   page,
   baseURL,
 }) => {
-  // A compact viewport puts all six rows above the footer in both column layouts.
+  // A compact viewport puts all six rows, and the space for the two buttons under the first,
+  // above the footer in both column layouts.
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 320 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const errors: string[] = []
@@ -54,7 +55,7 @@ test('Contact hydrates safely with its server-rendered footer already in view', 
       element.scrollIntoView({ block: 'end', behavior: 'instant' }),
     )
     const rows = page.locator('[data-testid="contact-info"] > *')
-    await expect(rows).toHaveCount(6)
+    await expect(rows).toHaveCount(7)
     const before = await rows.evaluateAll((elements) => ({
       bottoms: elements.map((element) => element.getBoundingClientRect().bottom),
       introSkipped: document.documentElement.classList.contains('intro-skip'),

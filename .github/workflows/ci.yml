@@ -35,11 +35,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: yarn test
 
-  e2e-tests:
-    name: Playwright E2E
+  browsers:
+    name: Browser tests (${{ matrix.project }})
     runs-on: ubuntu-latest
-    # The full browser matrix takes about 19 minutes; leave room for setup and report upload.
+    # Running the five profiles in sequence exceeded 45 minutes.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ['Desktop Chrome', 'Desktop Safari', 'Desktop Firefox', 'Mobile Chrome', 'Mobile Safari']
     # Same image as `yarn test:visual`, so visual snapshots render identically.
     # Keep the tag in sync with @playwright/test (package.json scripts use it too).
     container:
@@ -56,16 +60,26 @@ jobs:
           RESEND_API_KEY: re_dummy_ci_build
       # Firefox requires the home directory to belong to the container's current user.
       - run: chown "$(id -u):$(id -g)" "$HOME"
-      - run: yarn test:e2e
+      - run: yarn test:e2e --project="${{ matrix.project }}"
       - uses: actions/upload-artifact@v7
         # A green job can still contain failed attempts that passed on retry.
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Preserve the required branch check. A failed, cancelled or skipped matrix cannot pass.
+  e2e-tests:
+    name: Playwright E2E
+    needs: browsers
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every browser profile to pass
+        run: test "${{ needs.browsers.result }}" = success
 
   lighthouse:
     name: Lighthouse

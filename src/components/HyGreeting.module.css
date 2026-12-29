@@ -1,0 +1,67 @@
+/* The box keeps its size while the letters stretch past it, so nothing below moves. */
+.greeting {
+  display: block;
+  width: fit-content;
+  margin: 20px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--mui-palette-text-primary);
+  cursor: grab;
+  user-select: none;
+  /* A sideways pull moves the y; vertical scrolling and pinching stay with the page. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.greeting:active {
+  cursor: grabbing;
+}
+
+.greeting:focus-visible {
+  outline: 3px solid var(--mui-palette-primary-link);
+  outline-offset: 4px;
+}
+
+.greeting svg {
+  display: block;
+  width: auto;
+  height: clamp(74px, 11vh, 96px);
+  overflow: visible;
+}
+
+.greeting path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.greeting .y {
+  stroke: var(--mui-palette-primary-link);
+}
+
+.greeting .e {
+  stroke-dasharray: 1 2;
+  pointer-events: none;
+}
+
+@media (max-width: 600px), (max-height: 700px) {
+  .greeting {
+    margin: 14px auto;
+  }
+
+  .greeting svg {
+    height: clamp(58px, 9vh, 74px);
+  }
+}
+
+@media (forced-colors: active) {
+  .greeting,
+  .greeting .y {
+    color: CanvasText;
+    stroke: CanvasText;
+  }
+}

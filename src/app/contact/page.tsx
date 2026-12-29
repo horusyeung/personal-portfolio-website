@@ -1,6 +1,15 @@
 'use client'
 
-import { FormEvent, useState, useRef, useCallback, useEffect, useSyncExternalStore } from 'react'
+import {
+  FormEvent,
+  Fragment,
+  MouseEvent,
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useSyncExternalStore,
+} from 'react'
 import { Box, Container, Typography, TextField, Button, Stack } from '@mui/material'
 import EmailIcon from '@mui/icons-material/Email'
 import LocationOnIcon from '@mui/icons-material/LocationOn'
@@ -20,6 +29,7 @@ import {
 } from '@/lib/contact'
 import MagneticElement from '@/components/MagneticElement'
 import MediumIcon from '@/components/MediumIcon'
+import OptionalPanels from '@/components/LazyOptionalPanels'
 import { EMAIL, LOCATION, SITE_DOMAIN, SITE_URL, SOCIAL_LINKS } from '@/content/site'
 import { brandColors } from '@/content/brands'
 import ContactFeedback, { type ContactStatus } from './ContactFeedback'
@@ -28,6 +38,10 @@ import styles from './ContactEffects.module.css'
 // ── Data ────────────────────────────────────────────────────────────────────
 
 const withoutScheme = (url: string) => url.replace(/^https:\/\//, '')
+
+const FORM_ID = 'message-form'
+
+const loadPanels = () => import('./EmailPanels')
 
 const contactItems = [
   {
@@ -166,6 +180,7 @@ export default function ContactPage() {
   )
   const [status, setStatus] = useState<ContactStatus>('idle')
   const [fieldErrors, setFieldErrors] = useState<ContactErrors>({})
+  const [openPanel, setOpenPanel] = useState<string | null>(null)
   // Synchronous guard: state updates are async, so a fast double-click could submit twice
   const inFlight = useRef(false)
 
@@ -333,6 +348,21 @@ export default function ContactPage() {
     [trackParticles],
   )
 
+  // ── Jump to the form ──────────────────────────────────────────────────
+
+  // Without JavaScript this is an ordinary link to the form's card.
+  const jumpToForm = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    // Reads out the form's title. The next Tab reaches its first field.
+    formRevealsRef.current[0]?.focus({ preventScroll: true })
+    const align = () =>
+      document.getElementById(FORM_ID)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    align()
+    // If the page was still scrolling, Chrome adds the last bit of that to the new position.
+    requestAnimationFrame(() => requestAnimationFrame(align))
+  }
+
   // ── Form submit handler ───────────────────────────────────────────────
 
   const showFieldErrors = (form: HTMLFormElement, errors: ContactErrors) => {
@@ -440,6 +470,33 @@ export default function ContactPage() {
             Have a project idea, want to discuss architecture, or just want to say hello? I&apos;d
             love to hear from you.
           </Typography>
+
+          {/* In one column the form starts below all the contact rows. */}
+          <Box
+            component='a'
+            href={`#${FORM_ID}`}
+            onClick={jumpToForm}
+            sx={{
+              display: { xs: 'inline-flex', lg: 'none' },
+              alignItems: 'center',
+              minHeight: 44,
+              mt: '8px',
+              px: '10px',
+              borderRadius: '99px',
+              color: 'primary.link',
+              fontSize: '15px',
+              fontWeight: 500,
+              textDecoration: 'none',
+              '&:hover': { textDecoration: 'underline' },
+              '&:focus-visible': {
+                outline: '2px solid',
+                outlineColor: 'primary.main',
+                outlineOffset: 2,
+              },
+            }}
+          >
+            Jump to the message form&nbsp;<span aria-hidden='true'>&darr;</span>
+          </Box>
         </Container>
       </Box>
 
@@ -462,16 +519,31 @@ export default function ContactPage() {
             {/* ===== LEFT: Contact Information ===== */}
             <Stack data-testid='contact-info' spacing='32px'>
               {contactItems.map((item, idx) => (
-                <Box
-                  key={item.label}
-                  ref={(el: HTMLDivElement | null) => {
-                    contactItemsRef.current[idx] = el
-                  }}
-                  data-intro
-                >
-                  {/* #31 — Icon wrapped in MagneticElement for items with href */}
-                  {item.href ? (
-                    <MagneticElement>
+                <Fragment key={item.label}>
+                  <Box
+                    ref={(el: HTMLDivElement | null) => {
+                      contactItemsRef.current[idx] = el
+                    }}
+                    data-intro
+                  >
+                    {/* #31 — Icon wrapped in MagneticElement for items with href */}
+                    {item.href ? (
+                      <MagneticElement>
+                        <Box
+                          ref={(el: HTMLDivElement | null) => {
+                            iconRefs.current[idx] = el
+                          }}
+                          sx={{
+                            color: item.color,
+                            display: 'flex',
+                            alignItems: 'center',
+                            fontSize: '20px',
+                          }}
+                        >
+                          {item.icon}
+                        </Box>
+                      </MagneticElement>
+                    ) : (
                       <Box
                         ref={(el: HTMLDivElement | null) => {
                           iconRefs.current[idx] = el
@@ -485,81 +557,82 @@ export default function ContactPage() {
                       >
                         {item.icon}
                       </Box>
-                    </MagneticElement>
-                  ) : (
-                    <Box
-                      ref={(el: HTMLDivElement | null) => {
-                        iconRefs.current[idx] = el
-                      }}
-                      sx={{
-                        color: item.color,
-                        display: 'flex',
-                        alignItems: 'center',
-                        fontSize: '20px',
-                      }}
-                    >
-                      {item.icon}
-                    </Box>
-                  )}
+                    )}
 
-                  {/* Label */}
-                  <Typography
-                    sx={{
-                      mt: 1,
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      color: 'text.secondary',
-                    }}
-                  >
-                    {item.label}
-                  </Typography>
-
-                  {/* Value */}
-                  {item.href ? (
-                    <Box
-                      component='a'
-                      href={item.href}
-                      target={item.external ? '_blank' : undefined}
-                      rel={item.external ? 'noopener noreferrer' : undefined}
-                      sx={{
-                        display: 'inline-block',
-                        fontSize: '17px',
-                        fontWeight: 400,
-                        color: 'primary.link',
-                        textDecoration: 'none',
-                        borderRadius: '4px',
-                        '&:hover': {
-                          textDecoration: 'underline',
-                        },
-                        '&:focus-visible': {
-                          outline: '2px solid',
-                          outlineColor: 'primary.main',
-                          outlineOffset: 2,
-                        },
-                      }}
-                    >
-                      {item.value}
-                    </Box>
-                  ) : (
+                    {/* Label */}
                     <Typography
                       sx={{
-                        fontSize: '17px',
-                        fontWeight: 400,
-                        color: 'text.primary',
+                        mt: 1,
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: 'text.secondary',
                       }}
                     >
-                      {item.value}
+                      {item.label}
                     </Typography>
+
+                    {/* Value */}
+                    {item.href ? (
+                      <Box
+                        component='a'
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        sx={{
+                          display: 'inline-block',
+                          fontSize: '17px',
+                          fontWeight: 400,
+                          color: 'primary.link',
+                          textDecoration: 'none',
+                          borderRadius: '4px',
+                          '&:hover': {
+                            textDecoration: 'underline',
+                          },
+                          '&:focus-visible': {
+                            outline: '2px solid',
+                            outlineColor: 'primary.main',
+                            outlineOffset: 2,
+                          },
+                        }}
+                      >
+                        {item.value}
+                      </Box>
+                    ) : (
+                      <Typography
+                        sx={{
+                          fontSize: '17px',
+                          fontWeight: 400,
+                          color: 'text.primary',
+                        }}
+                      >
+                        {item.value}
+                      </Typography>
+                    )}
+                  </Box>
+                  {item.label === 'Email' && (
+                    // The Stack spaces this box, and the panels place themselves inside it.
+                    <Box>
+                      <OptionalPanels
+                        load={loadPanels}
+                        open={openPanel}
+                        onOpenChange={setOpenPanel}
+                        placement='contact'
+                        testId='email-extras'
+                      />
+                    </Box>
                   )}
-                </Box>
+                </Fragment>
               ))}
             </Stack>
 
             {/* ===== RIGHT: Contact Form ===== */}
             <Box
+              id={FORM_ID}
               sx={{
+                // Below the fixed navbar.
+                scrollMarginTop: '70px',
                 border: '1px solid',
                 borderColor: 'divider',
                 borderRadius: '16px',
@@ -574,6 +647,8 @@ export default function ContactPage() {
                 data-intro
                 variant='h4'
                 component='h2'
+                // The jump link moves the focus here.
+                tabIndex={-1}
                 sx={{
                   fontSize: { xs: '24px', md: '28px' },
                   fontWeight: 600,

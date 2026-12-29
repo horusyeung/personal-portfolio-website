@@ -1,0 +1,77 @@
+.group {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 25px;
+  background: var(--ex-raise);
+}
+
+.group button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ex-sub-raise);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.group button[aria-pressed='true'] {
+  color: var(--ex-bg);
+}
+
+.group button:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 2px;
+}
+
+.pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-width, 0);
+  border-radius: 22px;
+  background: var(--ex-ink);
+  transform: translateX(var(--pill-x, 0));
+}
+
+@media (max-width: 510px) {
+  .group button {
+    padding-inline: clamp(6px, 3.2vw, 14px);
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group button {
+    transition: color 0.2s;
+  }
+
+  .pill {
+    transition:
+      transform 0.35s var(--ex-out),
+      width 0.35s var(--ex-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .group button {
+    border: 1px solid transparent;
+  }
+
+  .group button[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+
+  .pill {
+    display: none;
+  }
+}

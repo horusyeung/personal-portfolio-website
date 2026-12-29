@@ -18,12 +18,15 @@ async function expectHeroCopy(page: Page) {
   ).toBeVisible()
   await expect(hero).toContainText('Senior Full Stack Developer & Team Lead')
   await expect(hero).toContainText(
-    'Senior Full Stack Developer and Team Lead with 6+ years in software. Architect and build full-stack web and mobile products from system design to deployment.',
+    'I led a five-person frontend team maintaining 10 web apps and two mobile apps.',
   )
-  await expect(hero).toContainText('6+ Years')
+  await expect(hero).toContainText(
+    'I use AI to plan features, write code, review changes and triage bugs. I decide what ships.',
+  )
   for (const [id, href] of [
     ['cta-experience', '/experience'],
     ['cta-contact', '/contact'],
+    ['cta-ship-it', '#would-you-ship-it'],
   ]) {
     const link = page.getByTestId(id)
     await expect(link).toHaveAttribute('href', href)
