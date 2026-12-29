@@ -188,6 +188,11 @@
   font: inherit;
 }
 
+/* Leave space after a highlighted last line, even when scrolling rounds to a whole pixel. */
+.excerpt code:last-child {
+  padding-bottom: 8px;
+}
+
 .number {
   /* The darker link color: this small text sits on a tinted panel. */
   color: var(--mui-palette-primary-text);
