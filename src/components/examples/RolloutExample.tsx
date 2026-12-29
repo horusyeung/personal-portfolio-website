@@ -200,12 +200,12 @@ export default function RolloutExample() {
     later(1900, () => goTo('group'))
   }
 
-  const addToGroup = (index: number) => {
+  const addToGroup = (index: number, automatic = false) => {
     const current = groupRef.current
     if (phaseRef.current !== 'group' || current.includes(index)) return
     const next = [...current, index]
     updateGroup(next)
-    towerRef.current?.light(index, { strikes: true })
+    towerRef.current?.light(index, { strikes: true, automatic })
     if (next.length < GROUP) return
     goTo('watching')
     later(1500, () => {
@@ -218,11 +218,11 @@ export default function RolloutExample() {
 
   const fillGroup = () => {
     const pool = NEARBY.filter((index) => !groupRef.current.includes(index))
-    const addNext = () => {
+    const addNext = (automatic = false) => {
       const index = pool.shift()
       if (index === undefined || phaseRef.current !== 'group') return
-      addToGroup(index)
-      if (phaseRef.current === 'group') later(prefersReducedMotion() ? 0 : 90, addNext)
+      addToGroup(index, automatic)
+      if (phaseRef.current === 'group') later(prefersReducedMotion() ? 0 : 90, () => addNext(true))
     }
     addNext()
   }
@@ -237,7 +237,10 @@ export default function RolloutExample() {
   const lightRest = () => {
     setRest(towerRef.current?.lightRest(groupRef.current[0], red.current) ?? 0)
     goTo('rest')
-    later(1900, () => goTo(red.current === null ? 'complete' : 'isolated'))
+    later(1900, () => {
+      towerRef.current?.finishLighting()
+      goTo(red.current === null ? 'complete' : 'isolated')
+    })
   }
 
   const verifyRepair = () => {

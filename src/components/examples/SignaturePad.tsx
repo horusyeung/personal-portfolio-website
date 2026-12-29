@@ -118,15 +118,22 @@ export default function SignaturePad() {
     const pad = views.current?.pad
     if (!pad) return
     interrupt()
-    const finished = presetStrokes(preset, pad.size.width, pad.size.height)
+    let { width, height } = pad.size
+    let finished = presetStrokes(preset, width, height)
     const drawNext = (index: number) => {
-      const { points, widths } = finished[index]
       stopPreset.current = tween(
         STROKE_MS,
         (t) => {
+          // The pad can resize between any two frames, even halfway through a stroke.
+          if (width !== pad.size.width || height !== pad.size.height) {
+            width = pad.size.width
+            height = pad.size.height
+            finished = presetStrokes(preset, width, height)
+          }
+          const { points, widths } = finished[index]
           const count = Math.max(2, Math.ceil(t * points.length))
           strokes.current = [
-            ...finished.slice(0, index),
+            ...finished.slice(0, index).map((stroke) => ({ ...stroke })),
             { points: points.slice(0, count), widths: widths.slice(0, count) },
           ]
           showStrokes()
@@ -174,8 +181,10 @@ export default function SignaturePad() {
   const onPointerEnd = (event: PointerEvent) => {
     const drawing = current.current
     if (drawing?.id !== event.pointerId) return
+    // A fast stroke can reach the end before the first move event.
+    if (event.type === 'pointerup') onPointerMove(event)
     current.current = null
-    if (drawing.stroke.points.length < 3) {
+    if (drawing.stroke.points.length < 2) {
       // A tap is not a stroke.
       strokes.current = strokes.current.filter((stroke) => stroke !== drawing.stroke)
       showStrokes()

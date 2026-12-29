@@ -383,8 +383,8 @@ test.describe('interrupted while something plays', () => {
       return (await page.evaluate(() => (window as unknown as DemoWindow).draws)) - before
     }
     /** Five seconds in all. Most of them pass at once, because drawing them is slow in CI. */
-    const fiveSeconds = async () => {
-      await page.clock.fastForward(4_500)
+    const fiveSeconds = async (elapsed = 0) => {
+      await page.clock.fastForward(4_500 - elapsed)
       await page.clock.runFor(500)
     }
     const waitForPhase = (phase: string) =>
@@ -402,9 +402,12 @@ test.describe('interrupted while something plays', () => {
     expect(await drawsDuring(200)).toBeGreaterThan(0)
     await waitForPhase('group')
     await button(page, 'Light nine for me').click()
-    await waitForPhase('fault')
+    // Run the nine lights at normal speed, then jump past the wait for the fault.
+    await page.clock.runFor(800)
+    await page.clock.fastForward(1_500)
+    await expect(demo).toHaveAttribute('data-phase', 'fault')
     expect(await drawsDuring(200)).toBeGreaterThan(0)
-    await fiveSeconds()
+    await fiveSeconds(2_500)
     expect(await drawsDuring(1_000)).toBe(0)
     const red = demo.getByRole('button', { name: 'Turn off the window that is glowing red' })
     const attention = await red.evaluate((node) =>
@@ -412,11 +415,31 @@ test.describe('interrupted while something plays', () => {
         .getAnimations({ subtree: true })
         .map((animation) => Number(animation.effect!.getComputedTiming().endTime)),
     )
-    expect(Math.max(0, ...attention)).toBeLessThanOrEqual(5_000)
+    expect(2_220 + Math.max(0, ...attention)).toBeLessThanOrEqual(5_000)
 
     await red.click()
     expect(await drawsDuring(200)).toBeGreaterThan(0)
-    await expect(page.getByTestId('windows-lit')).toHaveText('9')
+    const lit = page.getByTestId('windows-lit')
+    await expect(lit).toHaveText('9')
+
+    // The last wave completes even while the tower's frames are paused.
+    await button(page, 'Light the rest').click()
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(demo).not.toBeInViewport()
+    await page.clock.fastForward(1_900)
+    await expect(demo).toHaveAttribute('data-phase', 'isolated')
+    await expect(lit).toHaveText('99')
+
+    // The two automatic changes of phase share the original five seconds.
+    await button(page, 'Run it again').click()
+    await button(page, 'Light all 100').click()
+    await page.clock.fastForward(1_500)
+    await expect(demo).toHaveAttribute('data-phase', 'spreading')
+    await page.clock.fastForward(2_200)
+    await expect(demo).toHaveAttribute('data-phase', 'blackout')
+    await fiveSeconds(3_700)
+    await expect(lit).toHaveText('0')
+    expect(await drawsDuring(1_000)).toBe(0)
   })
 
   test('turning on reduced motion mid-run goes straight to the result', async ({ page }) => {
@@ -929,6 +952,32 @@ test.describe('signature', () => {
     await expect(signature.getByRole('button', { name: 'Draw an H' })).toBeFocused()
   })
 
+  test('a preset stays centered when the pad resizes mid-stroke', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Draw an H' }).click()
+    const pad = page.getByTestId('signature-pad')
+    const canvas = pad.getByRole('img', { name: /^Drawing area/ })
+    await canvas.evaluate((node) => {
+      window.addEventListener(
+        'click',
+        () =>
+          requestAnimationFrame(() => {
+            node.style.width = '50%'
+          }),
+        { once: true },
+      )
+    })
+    await pad.getByRole('button', { name: 'Bold' }).click()
+    await expect(pad.getByRole('status')).toContainText('heavy')
+    // The middle of the H's crossbar should still have ink on it.
+    const ink = await canvas.evaluate(
+      (node: HTMLCanvasElement) =>
+        node.getContext('2d')!.getImageData(node.width / 2, node.height * 0.48, 1, 1).data[3],
+    )
+    expect(ink).toBeGreaterThan(0)
+  })
+
   test('drawing an H by hand restyles the name', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Draw an H' }).click()
@@ -937,14 +986,17 @@ test.describe('signature', () => {
     await canvas.scrollIntoViewIfNeeded()
     const { x, y, width, height } = (await canvas.boundingBox())!
     const at = (u: number, v: number) => [x + width * u, y + height * v] as const
-    for (const [from, to] of [
-      [at(0.4, 0.15), at(0.4, 0.8)],
-      [at(0.6, 0.15), at(0.6, 0.8)],
-      [at(0.4, 0.5), at(0.6, 0.5)],
-    ]) {
+    await page.mouse.click(...at(0.5, 0.5))
+    await expect(pad).toHaveAttribute('data-strokes', '0')
+    for (const [from, to, steps] of [
+      [at(0.4, 0.15), at(0.4, 0.8), 12],
+      [at(0.6, 0.15), at(0.6, 0.8), 12],
+      // A quick crossbar has just two points.
+      [at(0.4, 0.5), at(0.6, 0.5), 1],
+    ] as const) {
       await page.mouse.move(...from)
       await page.mouse.down()
-      await page.mouse.move(...to, { steps: 12 })
+      await page.mouse.move(...to, { steps })
       await page.mouse.up()
     }
     await expect(pad).toHaveAttribute('data-strokes', '3')

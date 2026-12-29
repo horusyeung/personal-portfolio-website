@@ -190,10 +190,10 @@
   }
 
   .red::before {
-    /* Four calls for attention, then a steady ring. */
+    /* The fault appears up to 2.22s into the action. Pulse twice, then rest. */
     animation:
-      ring 1.1s 4 cubic-bezier(0.3, 0, 0.3, 1),
-      ring-rests 0.4s 4.4s;
+      ring 1.1s 2 cubic-bezier(0.3, 0, 0.3, 1),
+      ring-rests 0.3s 2.2s;
   }
 }
 

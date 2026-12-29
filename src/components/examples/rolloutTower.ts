@@ -31,7 +31,7 @@ const STRIKE = [0, 0.75, 0.12, 0.9, 0.25, 0.6, 1]
 const SWITCH_SECONDS = 0.34
 /** The cars pull up and a fault glows steadily this long after the last action. */
 const REST_AFTER_MS = 4500
-/** With motion reduced there is no loop, so one step jumps past every delay. */
+/** Jump past every pending switch when a frame or the whole sequence must settle. */
 const PAST_EVERY_DELAY = 9
 
 /** Square to quadrilateral, so the windows sit in true perspective. */
@@ -600,12 +600,12 @@ export function createTower(
   }
 
   /** Returns whether anything is still moving, so the loop can stop once nothing is. */
-  function step(seconds: number) {
-    const still = prefersReducedMotion()
+  function step(seconds: number, finishLighting = false) {
     // Falls from 1 to 0 over the last second, so nothing stops abruptly.
     const energy = clamp((restsAt - performance.now()) / 1000)
     let moving = energy > 0
-    clock += seconds
+    const still = finishLighting || energy === 0 || prefersReducedMotion()
+    clock += still ? PAST_EVERY_DELAY : seconds
     let lit = 0
     for (const item of windows) {
       const age = clock - item.switchAt
@@ -630,14 +630,15 @@ export function createTower(
       if (car.x < -0.15) car.x = 1.15
     }
     onLit(lit)
-    view.redraw()
+    if (!finishLighting) view.redraw()
     return moving
   }
   const settle = () => {
-    if (prefersReducedMotion()) step(PAST_EVERY_DELAY)
+    if (prefersReducedMotion()) step(0)
   }
-  const wake = () => {
-    restsAt = performance.now() + REST_AFTER_MS
+  // Only a visitor action buys more time. Timers continue the same sequence.
+  const wake = (fromAction: boolean) => {
+    if (fromAction) restsAt = performance.now() + REST_AFTER_MS
     onWake()
     settle()
   }
@@ -646,13 +647,13 @@ export function createTower(
     step,
     settle,
     windows: windows as readonly Readonly<TowerWindow>[],
-    light(index: number, { wait = 0, strikes = false } = {}) {
+    light(index: number, { wait = 0, strikes = false, automatic = false } = {}) {
       Object.assign(windows[index], { on: true, strikes, switchAt: clock + wait })
-      wake()
+      wake(!automatic)
     },
     fail(index: number) {
       windows[index].failing = true
-      wake()
+      wake(false)
     },
     turnOff(index: number) {
       Object.assign(windows[index], {
@@ -661,7 +662,7 @@ export function createTower(
         failAt: Infinity,
         switchAt: clock,
       })
-      wake()
+      wake(true)
     },
     /** The rest follow in rings around the first window. */
     lightRest(first: number, skipped: number | null) {
@@ -677,18 +678,22 @@ export function createTower(
         })
         count++
       }
-      wake()
+      wake(true)
       return count
+    },
+    finishLighting() {
+      // The story timer still runs off screen. Finish the count without painting a hidden frame.
+      step(0, true)
     },
     lightEveryone() {
       everyone = true
       for (const item of windows)
         Object.assign(item, { on: true, strikes: false, switchAt: clock + item.wait * 0.5 })
-      wake()
+      wake(true)
     },
     failEveryone() {
       for (const item of windows) item.failAt = clock + item.wait * 0.5
-      wake()
+      wake(false)
     },
     /** All dark again, from the top floor down unless it happens at once. */
     clear(atOnce = false) {
@@ -700,7 +705,7 @@ export function createTower(
           switchAt: atOnce ? clock : clock + (9 - item.row) * 0.03,
         })
       everyone = false
-      wake()
+      wake(!atOnce)
     },
     windowAt(x: number, y: number) {
       let nearest = 24
