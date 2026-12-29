@@ -1,0 +1,505 @@
+/*
+ * The colors and controls below repeat examples/ExampleUi.module.css on purpose. Sharing that file
+ * made the bundler add these styles, and the project gallery's, to Home's stylesheet.
+ */
+.root {
+  --ex-ink: var(--mui-palette-text-primary);
+  --ex-sub: var(--mui-palette-text-secondary);
+  --ex-line: var(--mui-palette-divider);
+  --ex-bg: var(--mui-palette-background-default);
+  --ex-panel: var(--mui-palette-background-paper);
+  --ex-link: var(--mui-palette-primary-link);
+  --ex-raise: #e8e8ed;
+  --ex-press: #dcdce1;
+  /* Secondary ink on a raised surface, where the usual one falls just short of 4.5:1. */
+  --ex-sub-raise: #636368;
+  --ex-bad: #c9202a;
+  --ex-good: #1d7a35;
+  --ex-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(html.dark) .root {
+  --ex-raise: #2c2c2e;
+  --ex-press: #3a3a3c;
+  --ex-sub-raise: var(--ex-sub);
+  --ex-bad: #ff6961;
+  --ex-good: #30d158;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(html:not(.light):not(.dark)) .root {
+    --ex-raise: #2c2c2e;
+    --ex-press: #3a3a3c;
+    --ex-sub-raise: var(--ex-sub);
+    --ex-bad: #ff6961;
+    --ex-good: #30d158;
+  }
+}
+
+.root {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 780px;
+  min-width: 0;
+  margin: 20px auto;
+  color: var(--ex-ink);
+  font-size: 15px;
+  letter-spacing: -0.014em;
+  line-height: 1.4;
+  text-align: center;
+  /* Opening a panel lands just below the fixed navbar. */
+  scroll-margin-top: 62px;
+}
+
+/* These buttons need JavaScript. Everything they lead to is optional. */
+@media (scripting: none) {
+  .root {
+    display: none;
+  }
+}
+
+.root [hidden] {
+  display: none !important;
+}
+
+/* A control scrolled into view clears the fixed navbar and keeps room for its focus ring. */
+.root :where(button, a, input) {
+  scroll-margin-block: 62px 12px;
+}
+
+.caption {
+  max-width: 420px;
+  margin: 0 auto 4px;
+  color: var(--ex-sub);
+  text-wrap: balance;
+}
+
+.caption b {
+  color: var(--ex-ink);
+  font-weight: 570;
+}
+
+.triggers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.triggers button,
+.retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--mui-palette-primary-text);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The tints stay light enough for the link color on top of them (4.5:1). */
+.triggers button:first-child {
+  padding: 9px 18px;
+  background: color-mix(in srgb, var(--mui-palette-primary-text) 9%, transparent);
+}
+
+.triggers button:focus-visible,
+.retry:focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .triggers button:hover,
+  .retry:hover {
+    background: color-mix(in srgb, var(--mui-palette-primary-text) 6%, transparent);
+  }
+
+  .triggers button:first-child:hover {
+    background: color-mix(in srgb, var(--mui-palette-primary-text) 12%, transparent);
+  }
+}
+
+/* Open: one card, with the same buttons as its tabs. */
+.root[data-open] {
+  overflow: clip;
+  border: 1px solid var(--ex-line);
+  border-radius: 23px;
+  background: var(--ex-bg);
+}
+
+/* One row at the usual text size, more with enlarged text. The padding leaves room for focus rings. */
+.root[data-open] .triggers {
+  justify-content: flex-start;
+  gap: 3px 0;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--ex-line);
+}
+
+.root[data-open] .triggers button {
+  padding: 9px 13px;
+  font-size: 13px;
+}
+
+.root[data-open] .triggers button:first-child:not([aria-expanded='true'], :hover) {
+  background: none;
+}
+
+.root[data-open] .triggers button[aria-expanded='true'] {
+  background: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+}
+
+.root[data-open] .triggers .close {
+  margin-left: auto;
+  color: var(--ex-sub);
+}
+
+.close span {
+  white-space: pre;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.frame {
+  container-type: inline-size;
+  padding: 22px 24px 20px;
+  font-size: 16px;
+  line-height: 1.45;
+  outline: none;
+}
+
+.waiting {
+  display: grid;
+  place-content: center;
+  min-height: 385px;
+  color: var(--ex-sub);
+}
+
+.waiting p {
+  margin: 0;
+}
+
+.retry {
+  margin-top: 6px;
+}
+
+/*
+ * Enlarged text in the pickers (Segmented, which starts with its sliding highlight): choices get a
+ * second line instead of leaving the panel.
+ */
+.frame [role='group'] > span[aria-hidden]:first-child ~ button {
+  white-space: normal;
+}
+
+/* With even less room they get a second row. The highlight only knows one, so it stays away. */
+@container (max-width: 13em) {
+  .frame [role='group'] {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .frame [role='group'] > span[aria-hidden]:first-child {
+    display: none;
+  }
+
+  .frame [role='group'] > span[aria-hidden]:first-child ~ button[aria-pressed='true'] {
+    background: var(--ex-ink);
+  }
+}
+
+.frame :global(.ex-head) {
+  max-width: 540px;
+  margin: 0 auto 16px;
+  text-align: center;
+}
+
+.frame :global(.ex-head) :is(h2, h3) {
+  margin: 0;
+  font-size: clamp(25px, 5.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.frame :global(.ex-head) p {
+  margin: 6px 0 0;
+  color: var(--ex-sub);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Below a page's title. */
+.intro {
+  margin: 28px auto 0;
+}
+
+.intro[data-open] {
+  margin-bottom: -22px;
+}
+
+/* Between two items of a list, lined up with their text. */
+.inline {
+  margin: 4px auto 12px;
+}
+
+.inline:not([data-open]) .triggers {
+  justify-content: flex-start;
+}
+
+.inline:not([data-open]) .triggers button:first-child {
+  padding: 9px 8px;
+  background: none;
+}
+
+/* Right under the email address, in a list that keeps 32px between its items. */
+.contact {
+  margin: -12px 0 20px;
+}
+
+.contact:not([data-open]) .triggers {
+  justify-content: flex-start;
+}
+
+.gallery {
+  margin: 0 auto 46px;
+}
+
+.gallery:not([data-open]) {
+  font-size: 17px;
+}
+
+/* In a project sheet the panel fills the sheet, below its title and Close button. */
+.sheet {
+  max-width: none;
+  margin: 0;
+  padding: 0 12px 22px;
+}
+
+.sheet .caption {
+  color: var(--ex-ink);
+  font-weight: 550;
+  letter-spacing: -0.024em;
+}
+
+.sheet[data-open] {
+  padding: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+@media (max-width: 599px) {
+  .triggers {
+    gap: 0 2px;
+  }
+
+  .triggers button {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+
+  .triggers button:first-child {
+    padding: 9px 12px;
+  }
+
+  /* Edge to edge: the page's side padding is 16px here. */
+  .root[data-open] {
+    width: auto;
+    max-width: none;
+    margin-inline: -16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .root[data-open] .triggers button {
+    padding-inline: 10px;
+  }
+
+  .sheet[data-open] {
+    margin-inline: 0;
+  }
+
+  /* Six short tabs share one row down to 320px. */
+  .sheet[data-open] .triggers {
+    justify-content: space-evenly;
+    padding-inline: 5px;
+  }
+
+  .sheet[data-open] .triggers button {
+    padding-inline: clamp(4px, 1.7vw, 10px);
+    font-size: clamp(12px, 3.6vw, 13px);
+  }
+
+  .sheet[data-open] .triggers .close {
+    margin-left: 0;
+  }
+
+  .frame {
+    padding: 18px 16px;
+  }
+
+  .frame :global(.ex-head) {
+    margin-bottom: 12px;
+  }
+
+  .frame :global(.ex-head) p {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .triggers button {
+    transition: background-color 0.22s;
+  }
+
+  .frame:not(.waiting) {
+    animation: unfold 0.32s ease-out;
+  }
+
+  /* Most panels are ready before anyone could read this. */
+  .loading {
+    animation: appear 0.2s 0.4s backwards;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .triggers button,
+  .retry {
+    border: 1px solid ButtonText;
+  }
+
+  .root[data-open] .triggers button[aria-expanded='true'] {
+    border-color: Highlight;
+  }
+}
+
+:where(.frame) :global(.ex-bar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+}
+
+:where(.frame) :global(.ex-button) {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ex-raise);
+  color: var(--ex-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.frame) :global(.ex-button):focus-visible {
+  outline: 3px solid var(--ex-link);
+  outline-offset: 3px;
+}
+
+:where(.frame) :global(.ex-button):disabled,
+:where(.frame) :global(.ex-button)[aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+:where(.frame) :global(.ex-primary) {
+  background: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+}
+
+:where(.frame) :global(.ex-plain) {
+  padding: 0 12px;
+  background: none;
+  color: var(--ex-link);
+}
+
+@media (hover: hover) {
+  :where(.frame) :global(.ex-button):not(:disabled, [aria-disabled='true']):hover {
+    background: var(--ex-press);
+  }
+
+  :where(.frame) :global(.ex-primary):not(:disabled, [aria-disabled='true']):hover {
+    background: var(--mui-palette-primary-dark);
+  }
+
+  :where(.frame) :global(.ex-plain):not(:disabled, [aria-disabled='true']):hover {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+:where(.frame) :global(.ex-note) {
+  max-width: 520px;
+  margin: 12px auto 0;
+  color: var(--ex-sub);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 430px) {
+  :where(.frame) :global(.ex-button) {
+    padding: 0 17px;
+    font-size: 15px;
+  }
+
+  :where(.frame) :global(.ex-plain) {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.frame) :global(.ex-button) {
+    transition:
+      background-color 0.2s,
+      transform 0.15s,
+      opacity 0.2s;
+  }
+
+  :where(.frame) :global(.ex-button):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.frame) :global(.ex-button) {
+    border: 1px solid ButtonText;
+  }
+}

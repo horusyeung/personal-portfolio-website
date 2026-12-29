@@ -56,6 +56,8 @@ test.describe('SEO URLs', () => {
     expect(person.sameAs).toContain('https://medium.com/@horusyeung')
     expect(person.description).toContain('Senior Full Stack Developer')
     expect(person.alternateName).toBe('horusyeung')
+    // The Juno Markets role ended in December 2026 (src/content/experience.ts)
+    expect(person).not.toHaveProperty('worksFor')
   })
 
   test('structured data uses the www origin', async ({ page }) => {

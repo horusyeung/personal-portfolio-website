@@ -17,6 +17,7 @@ import type { GithubProject } from '@/content/projects'
 import ScrollReveal from '@/components/ScrollReveal'
 import { gsap } from '@/lib/gsap'
 import { FINE_POINTER, useMotionEffect } from '@/lib/motion'
+import ProjectPlant from './ProjectPlant'
 import ProjectSheet, { ProjectStatus, ProjectTags } from './ProjectSheet'
 import ProjectSheetController from './ProjectSheetController'
 import { parseProjectQuery, projectQueryUrl } from './projectQuery'
@@ -38,7 +39,6 @@ function ProjectCard({
   registerDetails: (id: string, node: HTMLButtonElement | null) => void
 }) {
   const cardRef = useRef<HTMLElement>(null)
-  const githubUnavailable = project.status === 'Coming Soon'
   const bindDetails = useCallback(
     (node: HTMLButtonElement | null) => {
       if (!hidden) registerDetails(project.name, node)
@@ -130,7 +130,7 @@ function ProjectCard({
         data-project-card
       >
         <div className={styles.cardArtwork} data-card-art aria-hidden='true'>
-          <GitHubIcon />
+          <ProjectPlant plant={project.plant} />
           <div className={styles.glare} data-card-glare aria-hidden='true' />
         </div>
         <div className={styles.cardContent}>
@@ -154,17 +154,17 @@ function ProjectCard({
             >
               Details <span aria-hidden='true'>↗</span>
             </button>
-            <a
-              href={githubUnavailable ? undefined : project.url}
-              role={githubUnavailable ? 'link' : undefined}
-              aria-disabled={githubUnavailable || undefined}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`GitHub repository for ${project.name}`}
-              tabIndex={hidden || githubUnavailable ? -1 : undefined}
-            >
-              <GitHubIcon aria-hidden='true' />
-            </a>
+            {project.url && (
+              <a
+                href={project.url}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`GitHub repository for ${project.name}`}
+                tabIndex={hidden ? -1 : undefined}
+              >
+                <GitHubIcon aria-hidden='true' />
+              </a>
+            )}
           </div>
         </div>
       </article>

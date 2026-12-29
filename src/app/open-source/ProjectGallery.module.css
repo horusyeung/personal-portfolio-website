@@ -30,7 +30,8 @@
   display: grid;
   place-items: center;
   position: relative;
-  overflow: hidden;
+  /* Not hidden: find-in-page would scroll the picture up to its label. */
+  overflow: clip;
   height: 168px;
   background:
     radial-gradient(
@@ -47,9 +48,21 @@
   color: var(--mui-palette-text-primary);
 }
 
-.cardArtwork svg {
-  width: 76px;
-  height: 76px;
+.plant {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+
+.plant svg {
+  width: 110px;
+  height: 110px;
+}
+
+.plant span {
+  color: var(--mui-palette-text-primary);
 }
 
 .cardContent {
@@ -266,12 +279,55 @@
   color: var(--mui-palette-primary-contrastText);
 }
 
-.cardActions a[aria-disabled='true'],
-.sheetActions a[aria-disabled='true'] {
-  border-color: var(--mui-palette-divider);
-  background: var(--mui-palette-action-disabledBackground);
-  color: var(--mui-palette-action-disabled);
-  cursor: not-allowed;
+/* With a panel open, the title, repository link and Close share one short row. */
+.sheet[data-panel] .sheetContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 19px;
+}
+
+.sheet[data-panel] .headingRow {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+.sheet[data-panel] h2 {
+  font-size: 16px;
+}
+
+.sheet[data-panel] .sheetActions {
+  flex: none;
+  margin: 0;
+}
+
+.sheetArtwork[hidden] {
+  display: none;
+}
+
+.repository {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  margin-bottom: -10px;
+  color: var(--mui-palette-primary-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.repository:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.repository:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 
 :global(::view-transition-group(.today-morph)) {
@@ -314,11 +370,6 @@
     height: 128px;
   }
 
-  .cardArtwork svg {
-    width: 60px;
-    height: 60px;
-  }
-
   .cardContent,
   .sheetContent {
     padding: 24px;
@@ -343,6 +394,10 @@
 
   .sheetContent h2 {
     font-size: 21px;
+  }
+
+  .sheet[data-panel] h2 {
+    font-size: 14px;
   }
 }
 
@@ -382,13 +437,6 @@
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  .cardActions a[aria-disabled='true'],
-  .sheetActions a[aria-disabled='true'] {
-    background: Canvas;
-    color: GrayText;
-    border-color: GrayText;
   }
 
   .description,

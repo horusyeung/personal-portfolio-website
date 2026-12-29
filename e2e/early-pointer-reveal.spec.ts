@@ -149,3 +149,11 @@ test('early Contact pointer click reports a failed request and retains the messa
   expect(requests).toBe(1)
   expectNoFocusSnap(geometry)
 })
+
+test('Experience zoom opens with one pointer press during its pending reveal', async ({ page }) => {
+  await pendingPage(page, '/experience')
+  const control = page.getByTestId('zoom-story').getByRole('button').first()
+  const geometry = await earlyPointer(control)
+  await expect(page.getByTestId('zoom-story')).toHaveAttribute('data-open', 'zoom')
+  expectNoFocusSnap(geometry)
+})

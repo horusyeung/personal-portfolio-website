@@ -1,16 +1,22 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Box, Container, Typography } from '@mui/material'
 import { gsap } from '@/lib/gsap'
 import { splitTextIntoChars } from '@/lib/animations'
 import { useEntranceAnimation } from '@/lib/motion'
+import OptionalPanels from '@/components/LazyOptionalPanels'
 import ScrollReveal from '@/components/ScrollReveal'
 import { certifications, education, experiences } from '@/content/experience'
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
 const SUBTITLE_TEXT = 'From test automation to full stack development and team leadership.'
+
+const loadPanels = () => import('./ExperiencePanels')
+
+/** The result the zoom illustrates. */
+const isZoomBullet = (bullet: string) => bullet.startsWith('Built one of the Nest.js services')
 
 // ── Component ───────────────────────────────────────────────────────────────
 
@@ -20,6 +26,9 @@ export default function ExperiencePage() {
   const subtitleRef = useRef<HTMLDivElement>(null)
   const subtitleTextRef = useRef<HTMLSpanElement>(null)
   const typedRef = useRef<HTMLSpanElement>(null)
+  // One extra at a time. The summary stands in for the full history, which waits unchanged.
+  const [open, setOpen] = useState<string | null>(null)
+  const summaryOpen = open === 'summary'
 
   useEntranceAnimation(() => {
     const cleanups: (() => void)[] = []
@@ -148,6 +157,13 @@ export default function ExperiencePage() {
               sx={{ position: 'absolute', inset: 0 }}
             />
           </Box>
+          <OptionalPanels
+            load={loadPanels}
+            open={open}
+            onOpenChange={setOpen}
+            placement='intro'
+            testId='reading-time'
+          />
         </Container>
       </Box>
 
@@ -155,6 +171,7 @@ export default function ExperiencePage() {
       <Box
         data-testid='work-experience'
         component='section'
+        hidden={summaryOpen}
         sx={{
           bgcolor: 'background.default',
           pb: { xs: '40px', md: '60px' },
@@ -162,7 +179,12 @@ export default function ExperiencePage() {
       >
         <Container maxWidth={false} sx={{ maxWidth: 680, position: 'relative' }}>
           {experiences.map((exp, index) => (
-            <ScrollReveal key={`${exp.company}-${exp.period}`} delay={index * 0.08}>
+            <ScrollReveal
+              key={`${exp.company}-${exp.period}`}
+              delay={index * 0.08}
+              // Focus finishes a reveal at once, so a row with a button must not slide under it.
+              distance={exp.bullets.some(isZoomBullet) ? 0 : undefined}
+            >
               <Box
                 sx={{
                   position: 'relative',
@@ -246,6 +268,15 @@ export default function ExperiencePage() {
                       >
                         {bullet}
                       </Typography>
+                      {isZoomBullet(bullet) && (
+                        <OptionalPanels
+                          load={loadPanels}
+                          open={open}
+                          onOpenChange={setOpen}
+                          placement='inline'
+                          testId='zoom-story'
+                        />
+                      )}
                     </Box>
                   ))}
                 </Box>
@@ -259,6 +290,7 @@ export default function ExperiencePage() {
       <Box
         data-testid='education-section'
         component='section'
+        hidden={summaryOpen}
         sx={{
           bgcolor: 'background.paper',
           py: { xs: '80px', md: '120px' },
@@ -329,6 +361,7 @@ export default function ExperiencePage() {
       <Box
         data-testid='certifications-section'
         component='section'
+        hidden={summaryOpen}
         sx={{
           bgcolor: 'background.default',
           py: { xs: '80px', md: '120px' },

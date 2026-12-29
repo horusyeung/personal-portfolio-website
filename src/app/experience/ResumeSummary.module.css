@@ -1,0 +1,71 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  padding: 8px 0 12px;
+}
+
+.picker p {
+  margin: 0;
+  color: var(--ex-sub);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.text {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.text section + section {
+  padding-top: 23px;
+}
+
+.text h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.text p {
+  margin: 7px 0 0;
+  color: var(--ex-ink);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.text .period {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* A word both versions share moves from its old place to its new one. */
+.text [data-word] {
+  position: relative;
+}
+
+.text p [data-long] {
+  color: var(--ex-sub);
+}
+
+.leaving {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.leaving span {
+  position: absolute;
+  white-space: pre;
+}

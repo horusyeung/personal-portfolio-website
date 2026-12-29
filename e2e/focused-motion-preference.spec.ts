@@ -133,7 +133,7 @@ for (const surface of ['project card', 'closing CTA', 'Contact Name', 'Contact M
       const gallery = page.getByTestId('project-gallery')
       content = gallery.locator('[data-project-card]').last()
       control = content.getByRole('button', { name: /^Details for / })
-      unfocusedPending = gallery.locator('[data-project-card]').nth(3)
+      unfocusedPending = gallery.locator('[data-project-card]').nth(2)
     } else if (surface === 'closing CTA') {
       content = page.getByTestId('cta-section').getByRole('heading')
       control = page.getByTestId('cta-section').getByRole('link', { name: /Get in touch/ })

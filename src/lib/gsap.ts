@@ -12,7 +12,11 @@ export async function loadSplitText() {
   return SplitText
 }
 
-/** After a section above changes height: recalculates where the scroll reveals below it start. */
-export const refreshScrollPositions = () => ScrollTrigger.refresh(true)
+/**
+ * After a section above changes height: recalculates where the scroll reveals below it start. That
+ * moves the page and back, which ends a scroll that has just begun. Unless told that nothing moves,
+ * GSAP first waits a little.
+ */
+export const refreshScrollPositions = (still = false) => ScrollTrigger.refresh(!still)
 
 export { gsap, useGSAP }

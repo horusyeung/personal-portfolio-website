@@ -8,29 +8,10 @@ const details = (page: Page, name = first.name) =>
 const sheet = (page: Page, name = first.name) => page.getByRole('dialog', { name, exact: true })
 const selectedId = (url: URL) => url.searchParams.get('project')
 
-async function expectGitHubAvailability(link: Locator, project: { status: string; url: string }) {
-  if (project.status === 'Coming Soon') {
-    await expect(link).toHaveAttribute('aria-disabled', 'true')
-    await expect(link).toHaveAttribute('tabindex', '-1')
-    await expect(link).not.toHaveAttribute('href')
-  } else {
-    await expect(link).toHaveAttribute('href', project.url)
-    await expect(link).not.toHaveAttribute('aria-disabled', 'true')
-  }
-}
-
-async function expectNoActivation(page: Page, link: Locator) {
-  const url = page.url()
-  const pages = page.context().pages().length
-  await link.evaluate((node) => (node as HTMLAnchorElement).click())
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  )
-  await expect(page).toHaveURL(url)
-  expect(page.context().pages().length).toBe(pages)
+async function expectRepositoryLink(link: Locator, name: string) {
+  await expect(link).toHaveAttribute('href', `https://github.com/horusyeung/${name}`)
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', /noopener/)
 }
 
 async function expectFocusedWithin(dialog: Locator) {
@@ -204,7 +185,7 @@ test.describe('Project sheet', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/open-source')
-    await expect(page.getByTestId('project-gallery').locator('article')).toHaveCount(5)
+    await expect(page.getByTestId('project-gallery').locator('article')).toHaveCount(4)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     for (const project of githubProjects) {
       const card = page.getByTestId(`project-${project.name}`)
@@ -218,14 +199,7 @@ test.describe('Project sheet', () => {
         name: `GitHub repository for ${project.name}`,
         exact: true,
       })
-      await expectGitHubAvailability(github, project)
-      if (project.status === 'Coming Soon') {
-        await expectNoActivation(page, github)
-        await expect(page.getByRole('dialog')).toHaveCount(0)
-      } else {
-        await expect(github).toHaveAttribute('target', '_blank')
-        await expect(github).toHaveAttribute('rel', /noopener/)
-      }
+      await expectRepositoryLink(github, project.name)
       await expect(card.locator('a a, a button, button a, button button')).toHaveCount(0)
       expect(await card.evaluate((node) => node.tagName)).toBe('ARTICLE')
     }
@@ -244,20 +218,10 @@ test.describe('Project sheet', () => {
       await expect(dialog).toContainText(project.description)
       await expect(dialog).toContainText(project.status)
       const github = dialog.getByRole('link', { name: 'View on GitHub', exact: true })
-      await expectGitHubAvailability(github, project)
+      await expectRepositoryLink(github, project.name)
       expect(await dialog.evaluate((node) => node.closest('main') === null)).toBe(true)
       await expectFocusedWithin(dialog)
       const close = dialog.getByRole('button', { name: 'Close', exact: true })
-      if (project.status === 'Coming Soon') {
-        await expectNoActivation(page, github)
-        await expect(dialog).toBeVisible()
-        await close.focus()
-        await page.keyboard.press('Tab')
-        await expect(close).toBeFocused()
-        await page.keyboard.press('Shift+Tab')
-        await expect(close).toBeFocused()
-        await expect(github).not.toBeFocused()
-      }
       await close.click()
       await expectClosed(page)
       await expect(page).toHaveURL(
@@ -298,6 +262,7 @@ test.describe('Project sheet', () => {
     for (const value of [
       'project=',
       'project=not-a-project',
+      'project=ai-augmented-dev-workflow',
       `project=${first.name}&project=${githubProjects[1].name}`,
     ]) {
       await page.goto(`/open-source?sort=recent&${value}&tag=nextjs#projects`)
@@ -308,7 +273,7 @@ test.describe('Project sheet', () => {
           url.searchParams.get('tag') === 'nextjs' &&
           url.hash === '#projects',
       )
-      await expect(page.getByTestId('project-gallery').locator('article')).toHaveCount(5)
+      await expect(page.getByTestId('project-gallery').locator('article')).toHaveCount(4)
     }
     await page.goto('/open-source?sort=recent#projects')
     await expectClosed(page)
@@ -666,9 +631,9 @@ test.describe('Project sheet', () => {
         await expect(card.getByRole('heading', { name: project.name, exact: true })).toBeVisible()
         await expect(card).toContainText(project.description)
         await expect(card).toContainText(project.status)
-        await expectGitHubAvailability(
+        await expectRepositoryLink(
           card.getByRole('link', { name: `GitHub repository for ${project.name}`, exact: true }),
-          project,
+          project.name,
         )
         expect(
           await card.evaluate((node) => {

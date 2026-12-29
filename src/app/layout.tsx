@@ -34,10 +34,6 @@ const jsonLd = {
       description: BIO.summary,
       url: SITE_URL,
       jobTitle: JOB_TITLE,
-      worksFor: {
-        '@type': 'Organization',
-        name: 'Juno Markets',
-      },
       knowsAbout: [
         'Full Stack Development',
         'TypeScript',

@@ -1,0 +1,46 @@
+.notice {
+  display: block;
+  /* The paper's shadow needs some room of its own, on both sides and below. */
+  width: calc(100% + 32px);
+  height: 350px;
+  margin: 0 -16px -14px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* A finger scrolls the page here too, until it pulls a tab down. */
+  touch-action: manipulation;
+}
+
+.notice:active {
+  cursor: grabbing;
+}
+
+.address,
+.message {
+  position: relative;
+  margin: 0;
+  text-align: center;
+}
+
+.address strong {
+  padding: 2px 4px;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.message {
+  /* Room for its longest text, so the buttons stay put. */
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--ex-sub);
+  font-size: 15px;
+  text-wrap: balance;
+}
+
+.message + .actions {
+  margin-top: 4px;
+}
