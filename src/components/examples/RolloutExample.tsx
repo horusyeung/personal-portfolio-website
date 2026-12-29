@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { prefersReducedMotion, useFrameLoop, useReducedMotion } from './demoKit'
+import { focusInView } from './focusInView'
 import { createTower, WINDOW_COUNT, type Tower } from './rolloutTower'
 import ui from './exampleUi'
 import styles from './RolloutExample.module.css'
@@ -228,8 +230,8 @@ export default function RolloutExample() {
   const turnOffRed = () => {
     if (phaseRef.current !== 'fault' || red.current === null) return
     towerRef.current?.turnOff(red.current)
-    goTo('ready')
-    goRef.current?.focus({ preventScroll: true })
+    flushSync(() => goTo('ready'))
+    focusInView(goRef.current)
   }
 
   const lightRest = () => {
@@ -240,14 +242,14 @@ export default function RolloutExample() {
 
   const verifyRepair = () => {
     if (red.current !== null) towerRef.current?.light(red.current, { strikes: true })
-    goTo('repaired')
-    goRef.current?.focus({ preventScroll: true })
+    flushSync(() => goTo('repaired'))
+    focusInView(goRef.current)
   }
 
   const lightEveryone = () => {
     towerRef.current?.lightEveryone()
-    goTo('everyone')
-    goRef.current?.focus({ preventScroll: true })
+    flushSync(() => goTo('everyone'))
+    focusInView(goRef.current)
     later(1500, () => {
       towerRef.current?.failEveryone()
       goTo('spreading')

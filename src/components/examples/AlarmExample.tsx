@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { clamp, mix, prefersReducedMotion, tween } from './demoKit'
+import { focusInView } from './focusInView'
 import ui from './exampleUi'
 import styles from './AlarmExample.module.css'
 
@@ -79,7 +80,7 @@ export default function AlarmExample() {
     clearTimeout(hideTimer.current)
     const banner = bannerRef.current
     if (!banner) return
-    if (banner.contains(document.activeElement)) gripRef.current?.focus({ preventScroll: true })
+    if (banner.contains(document.activeElement)) focusInView(gripRef.current)
     if (prefersReducedMotion()) return setAlerting(false)
     leaving.current = banner.animate(
       [{ opacity: 1 }, { opacity: 0, transform: 'translateX(24px)' }],

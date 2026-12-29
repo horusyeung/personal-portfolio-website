@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { prefersReducedMotion } from './demoKit'
+import { focusInView } from './focusInView'
 import ui from './exampleUi'
 import styles from './ReportsExample.module.css'
 
@@ -32,7 +33,7 @@ export default function ReportsExample() {
   const aligned = stage === 'aligned'
 
   const focusReport = (index: number) =>
-    boardRef.current?.querySelectorAll('button')[index]?.focus({ preventScroll: true })
+    focusInView(boardRef.current?.querySelectorAll('button')[index])
 
   const align = () => {
     flushSync(() => setStage('aligned'))
@@ -46,12 +47,12 @@ export default function ReportsExample() {
 
   const split = (index: number) => {
     if (index !== UNRELATED) {
-      setWrongSplit(true)
+      flushSync(() => setWrongSplit(true))
       focusReport(index)
       return
     }
     flushSync(() => setStage('split'))
-    actionRef.current?.focus({ preventScroll: true })
+    focusInView(actionRef.current)
     if (prefersReducedMotion()) return
     Array.from(boardRef.current?.children ?? []).forEach((ticket, position) =>
       ticket.animate(
@@ -70,7 +71,7 @@ export default function ReportsExample() {
       setPicked(null)
       setWrongSplit(false)
     })
-    actionRef.current?.focus({ preventScroll: true })
+    focusInView(actionRef.current)
   }
 
   let note = 'Match the moment each shopper tapped Pay.'

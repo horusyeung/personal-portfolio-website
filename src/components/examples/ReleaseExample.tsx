@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { clamp, prefersReducedMotion, tween } from './demoKit'
+import { focusInView } from './focusInView'
 import ui from './exampleUi'
 import styles from './ReleaseExample.module.css'
 
@@ -161,9 +163,12 @@ export default function ReleaseExample() {
   const block = (at: number) => {
     stopRun.current?.()
     // The fail button leaves now, so its focus moves to the way out.
-    if (document.activeElement === failRef.current) mainRef.current?.focus({ preventScroll: true })
-    setPhase('failed')
-    setProgress(at)
+    const leaving = document.activeElement === failRef.current
+    flushSync(() => {
+      setPhase('failed')
+      setProgress(at)
+    })
+    if (leaving) focusInView(mainRef.current)
     moveDial(
       [0, -8, 8, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })),
       340,

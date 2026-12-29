@@ -596,6 +596,27 @@ test.describe('checkout', () => {
     }).toPass({ timeout: 10_000 })
   })
 
+  test('looking back while the corrected round plays does not end it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.clock.install()
+    await page.goto('/')
+    await button(page, 'Follow the fix from Slack to code').click()
+    const walkthrough = page.getByTestId('fix-walkthrough')
+    const playUntil = (phase: string) =>
+      expect(async () => {
+        await page.clock.runFor(1_500)
+        await expect(walkthrough).toHaveAttribute('data-phase', phase, { timeout: 50 })
+      }).toPass({ timeout: 10_000 })
+    await walkthrough.getByRole('button', { name: 'Review the fix' }).click()
+    await playUntil('decide')
+    await walkthrough.getByRole('button', { name: 'Send it back' }).click()
+    await walkthrough.getByRole('button', { name: 'Slack' }).click()
+    await expect(walkthrough.getByRole('button', { name: 'Start over' })).toHaveCount(0)
+    await walkthrough.getByRole('button', { name: 'Review the fix' }).click()
+    await playUntil('end')
+    await expect(walkthrough).toContainText('€1.50')
+  })
+
   test('the longer walkthrough reaches both decisions and leads back', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -623,7 +644,17 @@ test.describe('checkout', () => {
     await expect(walkthrough.getByRole('status')).toContainText('A €1.50 order would cost €150.00.')
     await walkthrough.getByRole('button', { name: 'Send it back' }).click()
     await expect(current).toHaveText('AI writes it')
-    await next.click()
+
+    // The corrected round has its own progress, also after a look back at an earlier step.
+    await expect(walkthrough.getByRole('button', { name: 'Checks' })).toBeDisabled()
+    await expect(walkthrough.getByRole('button', { name: 'Pull request' })).toBeDisabled()
+    await walkthrough.getByRole('button', { name: 'Slack' }).click()
+    await expect(current).toHaveText('Slack')
+    for (const step of ['Jira ticket', 'AI review', 'AI writes it', 'Checks']) {
+      await next.click()
+      await expect(current).toHaveText(step)
+    }
+    await expect(walkthrough).toContainText('1,000 in the US')
     await next.click()
     await expect(walkthrough).toHaveAttribute('data-phase', 'end')
     await expect(walkthrough).toContainText('€1.50')
@@ -635,6 +666,73 @@ test.describe('checkout', () => {
     await expect(page.getByTestId('receipt')).toBeVisible()
   })
 })
+
+const correctedRound = [
+  'Follow the fix from Slack to code',
+  'Review the fix',
+  ...Array<string>(4).fill('Next step'),
+  'Send it back',
+  ...Array<string>(2).fill('Next step'),
+]
+
+/** Each last button moves the focus or pushes itself away, by changing what is above it. */
+const focusMoves: { id: ExampleId; steps: string[]; focused: string }[] = [
+  { id: 'checkout', steps: ['Ship it'], focused: 'Try again' },
+  { id: 'checkout', steps: ['Send it back'], focused: 'Try again' },
+  { id: 'checkout', steps: ['Send it back', 'Try again'], focused: 'Send it back' },
+  {
+    id: 'checkout',
+    steps: ['Follow the fix from Slack to code', 'Back to the receipt'],
+    focused: 'Follow the fix from Slack to code',
+  },
+  { id: 'checkout', steps: correctedRound, focused: 'Start over' },
+  { id: 'checkout', steps: [...correctedRound, 'Start over'], focused: 'Review the fix' },
+  { id: 'reports', steps: ['Align on Pay'], focused: 'iOS, payment unavailable 503' },
+  { id: 'release', steps: ['Fail a test'], focused: 'Restore guard and retry' },
+  {
+    id: 'rollout',
+    steps: ['Start with one', 'Light nine for me', 'Turn off the window that is glowing red'],
+    focused: 'Light the rest',
+  },
+  {
+    id: 'alarm',
+    steps: ['Trigger spike', 'Close the practice alert'],
+    focused: 'Simulated errors',
+  },
+]
+
+for (const [width, height] of [
+  [390, 360],
+  [390, 667],
+])
+  test.describe(`focus in a ${width} × ${height} window`, () => {
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' })
+
+    for (const { id, steps, focused } of focusMoves)
+      test(`${id}: ${steps.at(-1)} keeps it in view`, async ({ page }) => {
+        // The pressed button starts at the bottom edge, in the middle, or below the navbar.
+        for (const place of ['end', 'center', 'start'] as const) {
+          await page.goto('/')
+          await openExample(page, id)
+          for (const step of steps) {
+            const control = button(page, step)
+            await control.evaluate((node, block) => {
+              node.focus({ preventScroll: true })
+              node.scrollIntoView({ block, behavior: 'instant' })
+              if (block === 'start') scrollBy({ top: -62, behavior: 'instant' })
+            }, place)
+            await page.keyboard.press('Enter')
+          }
+          const control = section(page)
+            .getByRole(id === 'alarm' ? 'slider' : 'button', { name: focused, exact: true })
+            .first()
+          await expect(control).toBeFocused()
+          await expect(control, `pressed at the ${place}`).toBeInViewport({ ratio: 1 })
+          const navbar = (await page.getByTestId('navbar').boundingBox())!
+          expect((await control.boundingBox())!.y).toBeGreaterThanOrEqual(navbar.height)
+        }
+      })
+  })
 
 test.describe('the other seven examples', () => {
   test.use({ reducedMotion: 'reduce' })

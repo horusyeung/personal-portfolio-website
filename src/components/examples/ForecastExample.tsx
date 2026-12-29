@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { clamp, frameLoop, prefersReducedMotion, useReducedMotion } from './demoKit'
+import { focusInView } from './focusInView'
 import { paintLandscape } from './forecastLandscape'
 import ui from './exampleUi'
 import styles from './ForecastExample.module.css'
@@ -173,7 +174,7 @@ export default function ForecastExample() {
       setRemark(LATE_REPLY)
       setSolved(true)
     })
-    fixRef.current?.focus({ preventScroll: true })
+    focusInView(fixRef.current)
   }
   const replayWithFix = () => {
     setFixed(true)
@@ -187,7 +188,7 @@ export default function ForecastExample() {
       setSolved(false)
       setFixed(false)
     })
-    firstGuessRef.current?.focus({ preventScroll: true })
+    focusInView(firstGuessRef.current)
   }
 
   const slideWidth = (film: HTMLElement) => film.offsetWidth * 0.79

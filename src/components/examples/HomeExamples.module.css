@@ -14,6 +14,11 @@
   display: none !important;
 }
 
+/* A control scrolled into view clears the fixed navbar and keeps room for its focus ring. */
+.play :where(button, a, input, [role='slider']) {
+  scroll-margin-block: 62px 12px;
+}
+
 .content {
   max-width: 1024px;
   margin: auto;

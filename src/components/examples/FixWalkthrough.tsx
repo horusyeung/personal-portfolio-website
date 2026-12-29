@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { prefersReducedMotion, useReducedMotion } from './demoKit'
+import { focusInView } from './focusInView'
 import { dropComma, euro, readForPlace } from './prices'
 import ui from './exampleUi'
 import styles from './FixWalkthrough.module.css'
@@ -165,19 +166,23 @@ export default function FixWalkthrough() {
   const [note, setNote] = useState('')
   const cardRef = useRef<HTMLDivElement>(null)
   const flightRef = useRef<HTMLSpanElement>(null)
+  const mainRef = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
   /** With motion reduced the steps wait for the reader instead of playing. */
   const manual = reduced && phase === 'running'
 
-  /** The amount is the one thing that never leaves the card: it flies to its next place. */
-  const show = (next: number, nextRound: Round = round, nextReach = Math.max(reach, next)) => {
+  /**
+   * The amount is the one thing that never leaves the card: it flies to its next place.
+   * Each round keeps its own progress, so the corrected steps have to be reached again.
+   */
+  const show = (next: number, nextRound: Round = round) => {
     const card = cardRef.current
     const from = card?.querySelector('[data-amount]')?.getBoundingClientRect()
     const height = card?.offsetHeight ?? 0
     flushSync(() => {
       setStep(next)
       setRound(nextRound)
-      setReach(nextReach)
+      setReach(nextRound === round ? Math.max(reach, next) : next)
     })
     const flight = flightRef.current
     const target = card?.querySelector<HTMLElement>('[data-amount]')
@@ -217,12 +222,16 @@ export default function FixWalkthrough() {
       show(step + 1)
       return
     }
-    setPhase(round === 1 ? 'decide' : 'end')
-    setNote(
-      round === 1
-        ? 'Would you ship it?'
-        : 'Better. I’d still wait for the iPhone check before shipping.',
-    )
+    flushSync(() => {
+      setPhase(round === 1 ? 'decide' : 'end')
+      setNote(
+        round === 1
+          ? 'Would you ship it?'
+          : 'Better. I’d still wait for the iPhone check before shipping.',
+      )
+    })
+    // The reader just pressed that button, and the note above it can take a second line.
+    if (reduced) focusInView(mainRef.current)
   })
 
   useEffect(() => {
@@ -259,7 +268,8 @@ export default function FixWalkthrough() {
   const startOver = () => {
     setPhase('start')
     setNote('')
-    show(0, 1, 0)
+    show(0, 1)
+    focusInView(mainRef.current)
   }
 
   // One element for every phase, so keyboard focus survives while the steps play.
@@ -315,6 +325,7 @@ export default function FixWalkthrough() {
       </p>
       <div className={`${ui.bar} ${styles.bar}`}>
         <button
+          ref={mainRef}
           type='button'
           className={`${ui.button}${phase === 'end' ? '' : ` ${ui.primary}`}`}
           aria-disabled={(phase === 'running' && !manual) || undefined}

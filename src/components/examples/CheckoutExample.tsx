@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import Link from 'next/link'
 import { prefersReducedMotion } from './motionPreference'
 import LazyScene from './LazyScene'
+import { focusInView } from './focusInView'
 import { dropComma, readForPlace } from './prices'
 import shell from './HomeExamples.module.css'
 import styles from './CheckoutExample.module.css'
@@ -146,7 +147,8 @@ export default function CheckoutExample() {
     const previousWidth = slip?.querySelector('[data-charge]')?.getBoundingClientRect().width ?? 0
     flushSync(() => setVerdict(next))
     // "Send it back" leaves the page with the correction, so its focus moves to "Try again".
-    if (next === 'return') shipRef.current?.focus({ preventScroll: true })
+    // After either verdict that button sits lower, because the message is new above it.
+    focusInView(shipRef.current)
     const charge = slip?.querySelector<HTMLElement>('[data-charge]')
     const entered = slip?.querySelector<HTMLElement>('[data-entered]')
     if (!charge || !entered || prefersReducedMotion()) return
@@ -165,7 +167,7 @@ export default function CheckoutExample() {
 
   const retry = () => {
     flushSync(startAgain)
-    returnRef.current?.focus({ preventScroll: true })
+    focusInView(returnRef.current)
   }
 
   const toggleWalkthrough = () => {
@@ -175,9 +177,8 @@ export default function CheckoutExample() {
     })
     // The steps come before this button, so Tab has to continue from the stage. It is there
     // before the steps have loaded, and closing gives the focus back.
-    const target = walkthrough ? journeyRef : stageRef
-    target.current?.focus({ preventScroll: true })
     stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    focusInView(walkthrough ? journeyRef.current : stageRef.current)
   }
 
   let message = ''
