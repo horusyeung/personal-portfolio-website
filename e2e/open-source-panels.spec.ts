@@ -10,6 +10,7 @@ import {
   slowDown,
   trackPaints,
 } from './helpers/paints'
+import { scrollEnds, swipe } from './helpers/scroll'
 import {
   SITE,
   button,
@@ -35,6 +36,29 @@ const sidewaysScroll = (page: Page) =>
 test.describe('trees', () => {
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' })
+
+    test('touches on neighboring crowns select the right project in a sheet', async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'touch input')
+      const dialog = await openSheet(page)
+      await openPanel(dialog, TREES)
+      for (const label of ['This site', 'Mobile', 'Full-stack']) {
+        await plant(dialog, label).tap()
+        await button(dialog, 'Tree').tap()
+      }
+      const canvas = dialog.locator('canvas')
+      await canvas.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const box = (await canvas.boundingBox())!
+      for (const [i, x] of [0.21, 0.44, 0.64, 0.86].entries()) {
+        await page.touchscreen.tap(box.x + box.width * x, box.y + box.height - 210)
+        await expect(plant(dialog, repositoryTrees[i].label)).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        )
+      }
+    })
 
     test('every plant and size opens its own example at a fixed commit', async ({ page }) => {
       await page.goto('/open-source')
@@ -86,6 +110,40 @@ test.describe('trees', () => {
     await expect(button(gallery(page), 'Show the garden')).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(gallery(page).locator('canvas')).toBeVisible()
+  })
+
+  test('a finger grows a seed, shrinks the tree and scrolls through the gap', async ({
+    page,
+    browserName,
+    isMobile,
+  }) => {
+    test.skip(!isMobile || browserName !== 'chromium', 'touch swipes use the DevTools protocol')
+    await page.goto('/open-source')
+    await openPanel(page, TREES)
+    const canvas = gallery(page).locator('canvas')
+    await expect(canvas).toBeVisible()
+    await scrollEnds(page)
+    const client = await page.context().newCDPSession(page)
+    const scroll = () => page.evaluate(() => scrollY)
+    const before = await scroll()
+    const box = (await canvas.boundingBox())!
+    const x = box.x + box.width * 0.64
+    const soil = box.y + box.height - 104
+    const mobile = plant(gallery(page), 'Mobile')
+
+    await swipe(client, x, soil + 24, -190)
+    await expect(mobile).toHaveAccessibleName('Mobile, Spacing')
+    await expect(mobile).toHaveAttribute('aria-pressed', 'true')
+    expect(await scroll()).toBe(before)
+
+    await swipe(client, x, soil - 100, 110)
+    await expect(mobile).toHaveAccessibleName('Mobile, Button')
+    expect(await scroll()).toBe(before)
+
+    // The same upward swipe between trunks still moves the page.
+    await swipe(client, box.x + box.width * 0.54, soil - 12, -150)
+    await expect.poll(scroll).toBeGreaterThan(before + 60)
+    await expect(mobile).toHaveAccessibleName('Mobile, Button')
   })
 
   test('dragging a name grows its plant to the nearest size', async ({ page, isMobile }) => {

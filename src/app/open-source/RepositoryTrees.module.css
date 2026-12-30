@@ -1,19 +1,6 @@
-.withTouch {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .withMouse {
-    display: none;
-  }
-
-  .withTouch {
-    display: inline;
-  }
-}
-
 .bed {
   position: relative;
+  container-type: inline-size;
   height: 398px;
 }
 
@@ -22,7 +9,7 @@
   width: 100%;
   height: 100%;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .bed canvas:active {
@@ -31,10 +18,63 @@
 
 .names {
   position: absolute;
-  inset: auto 0 12px;
+  inset: auto 0 0;
+  padding-bottom: 12px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-items: center;
+}
+
+/* Extend each label over its drawing. The browser decides whether to scroll
+   before pointerdown, so only the plant should opt out of vertical panning. */
+.plant {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .plant {
+    /* Same scale as the canvas, based on the bed width even inside a sheet. */
+    --unit: clamp(0.56px, 0.2cqw, 0.86px);
+    display: block;
+    position: absolute;
+    translate: -50% 0;
+    width: 44px;
+    height: 48px;
+    touch-action: none;
+  }
+
+  .plant[data-size='1'] {
+    height: calc(140 * var(--unit) + 8px);
+  }
+
+  .plant[data-size='2'] {
+    height: calc(270 * var(--unit) + 8px);
+  }
+
+  /* A wide crown and a narrow trunk leave scroll lanes between plants. */
+  .plant:not([data-size='0'])::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: calc(120 * var(--unit));
+    /* Adjacent stems can be just 20% of the bed apart. */
+    max-width: 32cqw;
+    height: 73%;
+    border-radius: 50%;
+  }
+
+  .plant[data-size='2']::before {
+    width: calc(260 * var(--unit));
+  }
+
+  .plant[data-kind='fir']::before {
+    max-width: 28cqw;
+    height: 100%;
+    clip-path: polygon(40% 0, 60% 0, 94% 100%, 6% 100%);
+    border-radius: 0;
+  }
 }
 
 /* Plant labels: paper in both themes, on the soil. */
