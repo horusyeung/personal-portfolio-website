@@ -13,7 +13,7 @@ import Segmented from '@/components/examples/Segmented'
 import type { PanelProps } from '@/components/OptionalPanels'
 import PanelHead from '@/components/PanelHead'
 import { letGoElsewhere, lostChildCapture } from '@/components/panelKit'
-import { createGarden, type Garden } from './gardenDrawing'
+import { createGarden, GROUND_FROM_BOTTOM, PLANTS_AT, type Garden } from './gardenDrawing'
 import {
   fileName,
   repositoryTrees,
@@ -116,7 +116,8 @@ export default function RepositoryTrees({ project }: PanelProps) {
       index,
       x: event.clientX,
       y: event.clientY,
-      from: garden.current.size(index),
+      // A second swipe can arrive before the previous growth animation settles.
+      from: event.pointerType === 'touch' ? sizes[index] : garden.current.size(index),
       moved: false,
     }
   }
@@ -171,18 +172,9 @@ export default function RepositoryTrees({ project }: PanelProps) {
         level={project ? 'h3' : 'h2'}
         title={asList ? 'Four projects, twelve examples.' : 'Grow a project.'}
       >
-        {asList ? (
-          'Open any example at the exact file on GitHub.'
-        ) : (
-          <>
-            <span className={styles.withMouse}>
-              Choose a plant. Drag it up or down to uncover a different part of the code.
-            </span>
-            <span className={styles.withTouch}>
-              Choose a plant. Drag its name up or down to uncover a different part of the code.
-            </span>
-          </>
-        )}
+        {asList
+          ? 'Open any example at the exact file on GitHub.'
+          : 'Drag a plant or its name up or down to explore different parts of the code.'}
       </PanelHead>
 
       {asList ? (
@@ -216,7 +208,7 @@ export default function RepositoryTrees({ project }: PanelProps) {
               role='img'
               aria-label='A garden bed, cut open so the roots show. Each plant stands for one repository.'
               onPointerDown={(event) => {
-                // A finger here scrolls the page. The names below the plants are the handles.
+                // Plant touches land on the buttons below. Leave the gaps for scrolling.
                 if (event.pointerType === 'touch') return
                 start(event, garden.current?.nearest(across(event)) ?? 0)
               }}
@@ -248,6 +240,16 @@ export default function RepositoryTrees({ project }: PanelProps) {
                     if (!drag.current) pick(index)
                   }}
                 >
+                  <span
+                    aria-hidden='true'
+                    className={styles.plant}
+                    data-size={sizes[index]}
+                    data-kind={item.plant}
+                    style={{
+                      left: `${PLANTS_AT[index] * 100}%`,
+                      bottom: GROUND_FROM_BOTTOM - (sizes[index] === 0 ? 46 : 8),
+                    }}
+                  />
                   <b>{item.label}</b>
                   <small>{item.examples[sizes[index]].name}</small>
                 </button>

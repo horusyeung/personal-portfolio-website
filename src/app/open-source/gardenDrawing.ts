@@ -327,8 +327,8 @@ type FallingLeaf = {
   phase: number
 }
 
-const PLANTS_AT = [0.21, 0.44, 0.64, 0.86]
-const GROUND_FROM_BOTTOM = 104
+export const PLANTS_AT = [0.21, 0.44, 0.64, 0.86]
+export const GROUND_FROM_BOTTOM = 104
 
 /** A cut through a garden bed. It moves for a few seconds after a touch and then rests. */
 export function createGarden(canvas: HTMLCanvasElement, kinds: Kind[], sizes: number[]) {
